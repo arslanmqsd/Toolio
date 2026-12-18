@@ -29,7 +29,12 @@ async function readEvent(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
+  // Browsers compute Fetch Metadata before deployment proxies rewrite the request URL.
+  const fetchSite = request.headers.get("sec-fetch-site");
+  const sameOrigin = fetchSite
+    ? fetchSite === "same-origin"
+    : request.headers.get("origin") === new URL(request.url).origin;
+  if (!sameOrigin) {
     return new Response(null, { status: 403 });
   }
   if (request.headers.get("sec-gpc") === "1" || request.headers.get("dnt") === "1") {

@@ -47,6 +47,13 @@ describe("tool event collection", () => {
     expect(incrementToolEvent).toHaveBeenCalledExactlyOnceWith(download);
   });
 
+  it("accepts browser same-origin metadata when a platform proxy rewrites the URL", async () => {
+    const publicOrigin = "https://toolio-preview.example";
+    expect((await post(valid, { origin: publicOrigin, "sec-fetch-site": "same-origin" })).status).toBe(204);
+    expect((await post(valid, { origin, "sec-fetch-site": "cross-site" })).status).toBe(403);
+    expect(incrementToolEvent).toHaveBeenCalledExactlyOnceWith(valid);
+  });
+
   it("honours browser privacy signals and rejects cross-site submissions", async () => {
     expect((await post(valid, { "sec-gpc": "1" })).status).toBe(204);
     expect((await post(valid, { dnt: "1" })).status).toBe(204);
