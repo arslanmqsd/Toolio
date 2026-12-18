@@ -6,6 +6,6 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except static files, images, and metadata routes.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  // Only the dashboard needs server-side session refresh. The auth callback exchanges its own code.
+  matcher: ["/dashboard/:path*"],
 };

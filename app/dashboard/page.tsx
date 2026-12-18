@@ -6,6 +6,7 @@ import FavoriteTools from "@/components/dashboard/FavoriteTools";
 import RecentActivity from "@/components/dashboard/RecentActivity";
 import SavedSnippets from "@/components/dashboard/SavedSnippets";
 import PageTitle from "@/components/ui/PageTitle";
+import { readAccountClaims } from "@/lib/supabase/account-claims";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,14 +18,15 @@ export const metadata: Metadata = {
 export default async function DashboardPage() {
   if (!hasSupabaseEnv) redirect("/");
   // getClaims verifies the token's signature; never trust getSession on the server.
-  const { data } = await createClient().auth.getClaims();
-  if (!data?.claims) redirect("/");
+  const session = await readAccountClaims(createClient);
+  if (!session) redirect("/auth/unavailable");
+  if (!session.data?.claims) redirect("/");
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <PageTitle>Dashboard</PageTitle>
       <p className="mt-2 text-[color:var(--text-muted)]">
-        Signed in as <span className="text-[color:var(--text)]">{String(data.claims.email ?? "")}</span>
+        Signed in as <span className="text-[color:var(--text)]">{String(session.data.claims.email ?? "")}</span>
       </p>
 
       <div className="mt-10 space-y-12">
