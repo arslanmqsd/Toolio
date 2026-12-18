@@ -12,7 +12,7 @@ import SelectedFile from "@/components/ui/SelectedFile";
 import TaskProgress from "@/components/ui/TaskProgress";
 import { formatBytes } from "@/lib/format-bytes";
 import { plural } from "@/lib/notices";
-import { saveFile } from "@/lib/save-file";
+import { useToolDownload } from "@/components/tool-shell/tool-io";
 import { pdfErrorMessage } from "@/lib/tools/files/pdf-errors";
 import type { PdfProtectRequest } from "@/lib/tools/files/pdf-protect.worker";
 import { runWorkerTask } from "@/lib/worker-task";
@@ -28,6 +28,7 @@ const GOOD_LENGTH = 8;
 type Job = { status: "idle" } | { status: "working" } | { status: "done"; bytes: Uint8Array } | { status: "error"; error: string };
 
 export default function ProtectPdf() {
+  const saveFile = useToolDownload();
   const [file, setFile] = useState<File | null>(null);
   // Opening the file checks it's a PDF without a password already; no previews needed.
   const { doc } = usePdfPages(file, 0);

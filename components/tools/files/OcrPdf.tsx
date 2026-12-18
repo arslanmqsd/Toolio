@@ -13,7 +13,7 @@ import SelectedFile from "@/components/ui/SelectedFile";
 import TaskProgress from "@/components/ui/TaskProgress";
 import { formatBytes } from "@/lib/format-bytes";
 import { plural } from "@/lib/notices";
-import { saveFile } from "@/lib/save-file";
+import { useToolDownload, useToolIO } from "@/components/tool-shell/tool-io";
 import { PDF_MAX_BYTES, pdfErrorMessage } from "@/lib/tools/files/pdf-errors";
 import { OCR_DPI, OCR_LANGUAGES, type TextLayer } from "@/lib/tools/files/pdf-ocr";
 import type { PdfOcrRequest } from "@/lib/tools/files/pdf-ocr.worker";
@@ -40,6 +40,8 @@ type Job =
   | { status: "error"; error: string };
 
 export default function OcrPdf() {
+  const saveFile = useToolDownload();
+  const recordEvent = useToolIO()?.recordEvent;
   const [file, setFile] = useState<File | null>(null);
   const [doc, setDoc] = useState<Doc>({ status: "none" });
   const [language, setLanguage] = useState("eng");
@@ -95,6 +97,7 @@ export default function OcrPdf() {
   async function start() {
     const r = renderer.current;
     if (!file || !r) return;
+    recordEvent?.("start");
     stop();
     const id = ++run.current;
     const live = () => run.current === id;
@@ -144,6 +147,7 @@ export default function OcrPdf() {
       const result = await task.result;
       if (!live()) return;
       setJob({ status: "done", bytes: result, pages, hadText, blank });
+      recordEvent?.("complete");
       saveFile(result as Uint8Array<ArrayBuffer>, outName, "application/pdf");
     } catch (err) {
       if (!live()) return;

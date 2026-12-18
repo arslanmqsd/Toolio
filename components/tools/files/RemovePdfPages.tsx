@@ -12,7 +12,7 @@ import TaskProgress from "@/components/ui/TaskProgress";
 import TextInput from "@/components/ui/TextInput";
 import { formatBytes } from "@/lib/format-bytes";
 import { plural } from "@/lib/notices";
-import { saveFile } from "@/lib/save-file";
+import { useToolDownload } from "@/components/tool-shell/tool-io";
 import { pdfErrorMessage } from "@/lib/tools/files/pdf-errors";
 import type { PdfOrganizeRequest } from "@/lib/tools/files/pdf-organize.worker";
 import type { PdfRenderer } from "@/lib/tools/files/pdf-render";
@@ -93,6 +93,7 @@ function ZoomDialog({
 }
 
 export default function RemovePdfPages() {
+  const saveFile = useToolDownload();
   const [file, setFile] = useState<File | null>(null);
   const { doc, thumbs, renderer } = usePdfPages(file, THUMB_SIZE);
   const [removing, setRemoving] = useState<Set<number>>(new Set());

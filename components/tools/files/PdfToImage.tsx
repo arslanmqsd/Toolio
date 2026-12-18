@@ -13,7 +13,7 @@ import TaskProgress from "@/components/ui/TaskProgress";
 import TextInput from "@/components/ui/TextInput";
 import { formatBytes } from "@/lib/format-bytes";
 import { plural } from "@/lib/notices";
-import { saveFile } from "@/lib/save-file";
+import { useToolDownload } from "@/components/tool-shell/tool-io";
 import { PDF_MAX_BYTES, pdfErrorMessage } from "@/lib/tools/files/pdf-errors";
 import { openPdfRenderer, type PdfRenderer } from "@/lib/tools/files/pdf-render";
 import { parsePageRanges, rangeIndexes } from "@/lib/tools/files/pdf-split";
@@ -61,6 +61,7 @@ type Job = { status: "idle" } | { status: "working"; done: number; total: number
 const muted = "font-[family-name:var(--font-ui)] text-[color:var(--text-muted)]";
 
 export default function PdfToImage() {
+  const saveFile = useToolDownload();
   const [file, setFile] = useState<File | null>(null);
   const [doc, setDoc] = useState<Doc>({ status: "none" });
   const [format, setFormat] = useState<ImageFormat>("png");

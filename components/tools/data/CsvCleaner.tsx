@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
-import { useToolInput } from "@/components/tool-shell/tool-io";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useToolInput, useToolIO } from "@/components/tool-shell/tool-io";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
@@ -53,6 +53,7 @@ function OptionGroup({ legend, children }: { legend: string; children: ReactNode
 
 export default function CsvCleaner() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const recordEvent = useToolIO()?.recordEvent;
   const [text, setText] = useToolInput(EXAMPLE, () => {
     setFileBase(null);
     setLegacyEncoding(false);
@@ -66,7 +67,16 @@ export default function CsvCleaner() {
 
   const empty = text.trim() === "";
   const request = useMemo<CsvCleanRequest | null>(() => (empty ? null : { text, options }), [empty, text, options]);
-  const state = useWorkerJob<CsvCleanRequest, CsvCleanResult>(createWorker, request, { timeoutMs: TIMEOUT_MS, debounceMs: DEBOUNCE_MS });
+  useEffect(() => {
+    if (text !== EXAMPLE && !empty) recordEvent?.("start");
+  }, [empty, recordEvent, text]);
+  const state = useWorkerJob<CsvCleanRequest, CsvCleanResult>(createWorker, request, {
+    timeoutMs: TIMEOUT_MS,
+    debounceMs: DEBOUNCE_MS,
+    onResult: (job, result) => {
+      if (result.ok && job === request && job.text !== EXAMPLE) recordEvent?.("complete");
+    },
+  });
   // The last result stays up while the next one is worked out.
   const result = state.status === "done" ? state.result : null;
   const output = result?.ok ? result.output : undefined;

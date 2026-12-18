@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { WorkerJobRequest, WorkerJobResponse } from "@/lib/worker-job";
 
 export type WorkerJobState<Res> =
@@ -9,11 +9,12 @@ export type WorkerJobState<Res> =
   | { status: "timeout" }
   | { status: "error"; error: string };
 
-interface WorkerJobOptions {
+interface WorkerJobOptions<Req, Res> {
   /** Stop the worker if it hasn't answered after this long, e.g. a regex stuck backtracking. */
   timeoutMs: number;
   /** Wait this long after the last change before sending, so typing doesn't queue a job per key. */
   debounceMs: number;
+  onResult?: (request: Req, result: Res) => void;
 }
 
 /**
@@ -27,14 +28,18 @@ interface WorkerJobOptions {
 export function useWorkerJob<Req, Res>(
   createWorker: () => Worker,
   request: Req | null,
-  { timeoutMs, debounceMs }: WorkerJobOptions,
+  { timeoutMs, debounceMs, onResult }: WorkerJobOptions<Req, Res>,
 ): WorkerJobState<Res> {
   const [state, setState] = useState<WorkerJobState<Res>>({ status: "pending" });
   const workerRef = useRef<Worker | null>(null);
   const busyRef = useRef(false);
   const idRef = useRef(0);
   const createRef = useRef(createWorker);
-  createRef.current = createWorker;
+  const onResultRef = useRef(onResult);
+  useLayoutEffect(() => {
+    createRef.current = createWorker;
+    onResultRef.current = onResult;
+  }, [createWorker, onResult]);
 
   useEffect(() => () => workerRef.current?.terminate(), []);
 
@@ -56,6 +61,7 @@ export function useWorkerJob<Req, Res>(
         busyRef.current = false;
         clearTimeout(timeout);
         setState(data.ok ? { status: "done", result: data.result } : { status: "error", error: data.error });
+        if (data.ok) onResultRef.current?.(request, data.result);
       };
       busyRef.current = true;
       worker.postMessage({ id, request } satisfies WorkerJobRequest<Req>);

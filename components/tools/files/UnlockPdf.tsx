@@ -11,7 +11,7 @@ import PasswordInput from "@/components/ui/PasswordInput";
 import SelectedFile from "@/components/ui/SelectedFile";
 import TaskProgress from "@/components/ui/TaskProgress";
 import { formatBytes } from "@/lib/format-bytes";
-import { saveFile } from "@/lib/save-file";
+import { useToolDownload } from "@/components/tool-shell/tool-io";
 import { PDF_MAX_BYTES, pdfErrorMessage } from "@/lib/tools/files/pdf-errors";
 import type { Lock } from "@/lib/tools/files/pdf-protect";
 import type { PdfProtectRequest } from "@/lib/tools/files/pdf-protect.worker";
@@ -25,6 +25,7 @@ type Check = { status: "none" } | { status: "checking" } | { status: "ready"; lo
 type Job = { status: "idle" } | { status: "working" } | { status: "done"; bytes: Uint8Array; lock: Lock } | { status: "error"; error: string };
 
 export default function UnlockPdf() {
+  const saveFile = useToolDownload();
   const [file, setFile] = useState<File | null>(null);
   const [check, setCheck] = useState<Check>({ status: "none" });
   const [password, setPassword] = useState("");

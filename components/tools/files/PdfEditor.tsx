@@ -92,7 +92,7 @@ import { baselineOf, blockAt, blockColors, textBlocks, type TextBlock } from "@/
 import { imageSize, prepareImage } from "@/lib/tools/files/prepare-image";
 import { unsupportedCharacters } from "@/lib/tools/files/pdf-watermark";
 import { runWorkerTask } from "@/lib/worker-task";
-import { saveFile } from "@/lib/save-file";
+import { useToolDownload } from "@/components/tool-shell/tool-io";
 import { STANDARD_STAMPS, stampName, stampSize, type Stamp } from "@/lib/tools/files/pdf-stamps";
 import { StampDrawing, StampPicker, stampWidthAt1 } from "./PdfStamps";
 import { SignaturePicker, type Signature } from "./PdfSignatures";
@@ -675,6 +675,7 @@ function ItemShape({ item, hitArea }: { item: Item; hitArea: boolean }) {
 
 /** The PDF editor. Other tools reuse it with fewer tabs, like Sign PDF with just "sign". */
 export default function PdfEditor({ tabs = ["annotate", "shapes", "insert", "edittext"], suffix = "edited" }: { tabs?: Tab[]; suffix?: string }) {
+  const saveFile = useToolDownload();
   const shownTabs = TABS.filter((t) => tabs.includes(t.id));
   const [file, setFile] = useState<File | null>(null);
   const [doc, setDoc] = useState<Doc>({ status: "none" });

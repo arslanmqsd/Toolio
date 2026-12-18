@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState, type SyntheticEvent } from "react";
-import { useToolInput } from "@/components/tool-shell/tool-io";
+import { useEffect, useMemo, useState, type SyntheticEvent } from "react";
+import { useToolInput, useToolIO } from "@/components/tool-shell/tool-io";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
 import { CodeInput, CodeTextArea } from "@/components/ui/CodeField";
 import Field from "@/components/ui/Field";
@@ -49,6 +49,7 @@ const n = (value: number) => value.toLocaleString("en-US");
 
 export default function WordCounter() {
   const [text, setText] = useToolInput(EXAMPLE);
+  const recordEvent = useToolIO()?.recordEvent;
   const [check, setCheck] = useState("none");
   const [customMaxText, setCustomMaxText] = useState("255");
   const [customUnit, setCustomUnit] = useState<LimitUnit>("characters");
@@ -57,6 +58,12 @@ export default function WordCounter() {
   const stats = useMemo(() => countText(text), [text]);
   const top = useMemo(() => topWords(text), [text]);
   const sms = useMemo(() => (check === "sms" ? countSms(text) : null), [check, text]);
+
+  useEffect(() => {
+    if (text === EXAMPLE || !text.trim()) return;
+    recordEvent?.("start");
+    recordEvent?.("complete");
+  }, [recordEvent, text]);
 
   const selected = text.slice(selection[0], selection[1]);
   const selectedStats = useMemo(() => (selected ? { words: wordsOf(selected).length, characters: measure(selected).characters } : null), [selected]);
