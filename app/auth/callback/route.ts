@@ -17,10 +17,10 @@ export async function GET(request: NextRequest) {
 
   let failed = true;
   if (tokenHash && type) {
-    const supabase = createClient();
+    const supabase = await createClient();
     failed = Boolean((await supabase.auth.verifyOtp({ token_hash: tokenHash, type })).error);
   } else if (code) {
-    const supabase = createClient();
+    const supabase = await createClient();
     failed = Boolean((await supabase.auth.exchangeCodeForSession(code)).error);
   }
 

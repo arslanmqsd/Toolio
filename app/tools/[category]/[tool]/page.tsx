@@ -7,7 +7,7 @@ import { toolMetadata } from "@/lib/seo";
 import { allTools, categories, getTool } from "@/registry";
 
 interface ToolPageProps {
-  params: { category: string; tool: string };
+  params: Promise<{ category: string; tool: string }>;
 }
 
 export const dynamicParams = false;
@@ -16,13 +16,15 @@ export function generateStaticParams() {
   return allTools.map((tool) => ({ category: tool.category, tool: tool.id }));
 }
 
-export function generateMetadata({ params }: ToolPageProps): Metadata {
-  const tool = getTool(params.category, params.tool);
+export async function generateMetadata({ params }: ToolPageProps): Promise<Metadata> {
+  const { category, tool: toolId } = await params;
+  const tool = getTool(category, toolId);
   return tool ? toolMetadata(tool) : {};
 }
 
-export default function ToolPage({ params }: ToolPageProps) {
-  const tool = getTool(params.category, params.tool);
+export default async function ToolPage({ params }: ToolPageProps) {
+  const { category, tool: toolId } = await params;
+  const tool = getTool(category, toolId);
   if (!tool) notFound();
 
   return (

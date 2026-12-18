@@ -13,7 +13,7 @@ afterEach(() => vi.useRealTimers());
 describe("readAccountClaims", () => {
   it("preserves an ordinary missing-session result", async () => {
     const error = new AuthSessionMissingError();
-    const result = await readAccountClaims(() => client(async () => ({ data: null, error })));
+    const result = await readAccountClaims(async () => client(async () => ({ data: null, error })));
     expect(result).toEqual({ data: null, error });
   });
 

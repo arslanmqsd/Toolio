@@ -39,12 +39,20 @@ const MIME: Record<ImageFormat, string> = { png: "image/png", jpg: "image/jpeg" 
 
 export async function openPdfRenderer(bytes: Uint8Array): Promise<PdfRenderer> {
   const pdfjs = await import("pdfjs-dist");
-  // Started like the app's own workers so it gets bundled as a module. Pointing workerSrc at the file
-  // instead makes Next 14 copy it as a plain asset and minify it as a script, which fails on import.meta.
-  // One worker serves every file opened on the page.
-  pdfjs.GlobalWorkerOptions.workerPort ??= new Worker(new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url), { type: "module" });
+  // Bundle the parser as a module worker and give each document its own lifetime.
+  const port = new Worker(new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url), { type: "module" });
+  const worker = pdfjs.PDFWorker.create({ port });
   // pdf.js takes ownership of the buffer it's given, so hand it a copy.
-  const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+  const task = pdfjs.getDocument({ data: bytes.slice(), worker });
+  let closing: Promise<void> | undefined;
+  const close = () => closing ??= task.destroy().finally(() => {
+    worker.destroy();
+    port.terminate();
+  });
+  const doc = await task.promise.catch(async (error: unknown) => {
+    await close().catch(() => {});
+    throw error;
+  });
 
   /** Draws a page at a scale picked from its natural size (in points, rotation applied) and encodes it. */
   async function draw(index: number, pickScale: (width: number, height: number) => number, format: ImageFormat): Promise<Blob> {
@@ -133,6 +141,6 @@ export async function openPdfRenderer(bytes: Uint8Array): Promise<PdfRenderer> {
         page.cleanup();
       }
     },
-    destroy: () => void doc.destroy(),
+    destroy: () => void close().catch(() => {}),
   };
 }

@@ -1,0 +1,284 @@
+{
+  "components/home/HomeSearch.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    }
+  },
+  "components/layout/ThemeToggle.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tool-shell/tool-io.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "components/tools/calculators/TimeZoneConverter.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/tools/calculators/time-zone/ZoneList.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    }
+  },
+  "components/tools/command-builder/CommandBuilder.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/data/CsvCleaner.tsx": {
+    "react-hooks/immutability": {
+      "count": 2
+    }
+  },
+  "components/tools/data/JsonCsvConverter.tsx": {
+    "react-hooks/immutability": {
+      "count": 1
+    }
+  },
+  "components/tools/data/JsonJsonlConverter.tsx": {
+    "react-hooks/immutability": {
+      "count": 2
+    }
+  },
+  "components/tools/data/XmlJsonConverter.tsx": {
+    "react-hooks/immutability": {
+      "count": 1
+    }
+  },
+  "components/tools/data/YamlJsonConverter.tsx": {
+    "react-hooks/immutability": {
+      "count": 1
+    }
+  },
+  "components/tools/developer/Base64Converter.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/developer/DockerComposeBuilder.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/tools/developer/GitignoreGenerator.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/developer/HashGenerator.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/developer/HtmlFormatter.tsx": {
+    "react-hooks/immutability": {
+      "count": 1
+    }
+  },
+  "components/tools/developer/HttpStatus.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/developer/JwtDecoder.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/developer/JwtGenerator.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/tools/developer/NginxConfigGenerator.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/tools/developer/OgPreview.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/developer/UuidGenerator.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/developer/WebhookPayloadTester.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/tools/developer/XmlFormatter.tsx": {
+    "react-hooks/immutability": {
+      "count": 1
+    }
+  },
+  "components/tools/files/CropPdf.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "components/tools/files/HtmlToPdf.tsx": {
+    "react-hooks/immutability": {
+      "count": 1
+    }
+  },
+  "components/tools/files/ImagesToPdf.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/files/OcrPdf.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/tools/files/PdfCompressor.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/files/PdfEditor.tsx": {
+    "react-hooks/refs": {
+      "count": 7
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "components/tools/files/PdfMetadataEditor.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/tools/files/PdfPageNumbers.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/tools/files/PdfPageOrganizer.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/tools/files/PdfSignatures.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/files/PdfSplitter.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/tools/files/PdfStamps.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/files/PdfToImage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/tools/files/PdfToText.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/tools/files/PdfWatermark.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/tools/files/ProtectPdf.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/files/RemovePdfPages.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "components/tools/files/RotatePdf.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/files/ScanToPdf.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/files/UnlockPdf.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/tools/files/usePdfPages.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/tools/text/MarkdownHtmlConverter.tsx": {
+    "react-hooks/immutability": {
+      "count": 2
+    }
+  },
+  "components/tools/text/TextDiffChecker.tsx": {
+    "react-hooks/immutability": {
+      "count": 4
+    }
+  },
+  "components/ui/ColorPicker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/ui/HtmlPreview.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/ui/TimeZoneSelect.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    }
+  },
+  "lib/hooks/useNow.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "lib/hooks/useTimeZone.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "lib/hooks/useWorkerJob.ts": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "lib/sync.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  }
+}

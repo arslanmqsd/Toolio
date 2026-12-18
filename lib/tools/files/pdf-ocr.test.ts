@@ -1,8 +1,12 @@
+import { createRequire } from "node:module";
+import { dirname, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PDFDocument, PDFName, StandardFonts, degrees } from "pdf-lib";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { OCR_LANGUAGES, addTextLayers } from "./pdf-ocr";
 import { pageContents } from "./pdf-test-utils";
+
+const standardFontDataUrl = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/standard_fonts/FoxitFixed.pfb")) + sep;
 
 /** A three-page "scan": pictures only, no text. */
 async function scan(rotation = 0) {
@@ -21,27 +25,35 @@ async function layer(text: string, width = 1200, height = 1600) {
 
 /** Each page's text as pdf.js reads it, the way readers search and copy it. */
 async function texts(bytes: Uint8Array) {
-  const doc = await getDocument({ data: bytes.slice(), useSystemFonts: false }).promise;
-  const out: string[] = [];
-  for (let i = 1; i <= doc.numPages; i++) {
-    const { items } = await (await doc.getPage(i)).getTextContent();
-    out.push(items.map((item) => ("str" in item ? item.str : "")).join(""));
+  const task = getDocument({ data: bytes.slice(), useSystemFonts: false, standardFontDataUrl });
+  try {
+    const doc = await task.promise;
+    const out: string[] = [];
+    for (let i = 1; i <= doc.numPages; i++) {
+      const { items } = await (await doc.getPage(i)).getTextContent();
+      out.push(items.map((item) => ("str" in item ? item.str : "")).join(""));
+    }
+    return out;
+  } finally {
+    await task.destroy();
   }
-  await doc.destroy();
-  return out;
 }
 
 /** Where pdf.js places the first piece of a page's text, in points from the page's bottom-left as seen. */
 async function firstTextAt(bytes: Uint8Array, page = 1) {
-  const doc = await getDocument({ data: bytes.slice() }).promise;
-  const p = await doc.getPage(page);
-  const viewport = p.getViewport({ scale: 1 });
-  const { items } = await p.getTextContent();
-  const item = items.find((i) => "str" in i && i.str.trim());
-  if (!item || !("transform" in item)) throw new Error("no text");
-  const [x, y] = viewport.convertToViewportPoint(item.transform[4], item.transform[5]);
-  await doc.destroy();
-  return [Math.round(x), Math.round(viewport.height - y)];
+  const task = getDocument({ data: bytes.slice(), standardFontDataUrl });
+  try {
+    const doc = await task.promise;
+    const p = await doc.getPage(page);
+    const viewport = p.getViewport({ scale: 1 });
+    const { items } = await p.getTextContent();
+    const item = items.find((i) => "str" in i && i.str.trim());
+    if (!item || !("transform" in item)) throw new Error("no text");
+    const [x, y] = viewport.convertToViewportPoint(item.transform[4], item.transform[5]);
+    return [Math.round(x), Math.round(viewport.height - y)];
+  } finally {
+    await task.destroy();
+  }
 }
 
 describe("addTextLayers", () => {

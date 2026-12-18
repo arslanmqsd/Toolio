@@ -6,7 +6,7 @@ import { categories, type CategoryId } from "@/registry";
 import PageTitle from "@/components/ui/PageTitle";
 
 interface CategoryPageProps {
-  params: { category: string };
+  params: Promise<{ category: string }>;
 }
 
 export const dynamicParams = false;
@@ -19,13 +19,13 @@ function getCategory(id: string) {
   return Object.hasOwn(categories, id) ? categories[id as CategoryId] : undefined;
 }
 
-export function generateMetadata({ params }: CategoryPageProps): Metadata {
-  const category = getCategory(params.category);
+export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
+  const category = getCategory((await params).category);
   return category ? { title: `${category.label} tools`, description: category.description, alternates: { canonical: `/tools/${category.id}` } } : {};
 }
 
-export default function CategoryPage({ params }: CategoryPageProps) {
-  const category = getCategory(params.category);
+export default async function CategoryPage({ params }: CategoryPageProps) {
+  const category = getCategory((await params).category);
   if (!category) notFound();
 
   return (

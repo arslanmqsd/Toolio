@@ -223,7 +223,7 @@ export default function CsvCleaner() {
 interface CleanResultProps {
   state: ReturnType<typeof useWorkerJob<CsvCleanRequest, CsvCleanResult>>;
   inputText: string;
-  inputRef: React.RefObject<HTMLTextAreaElement>;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
   view: TabularView;
   onView: (view: TabularView) => void;
 }

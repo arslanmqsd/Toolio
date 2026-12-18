@@ -9,8 +9,8 @@ import { useEffect, type RefObject } from "react";
 export function useDismiss(
   open: boolean,
   close: () => void,
-  root: RefObject<HTMLElement>,
-  trigger?: RefObject<HTMLElement>,
+  root: RefObject<HTMLElement | null>,
+  trigger?: RefObject<HTMLElement | null>,
 ) {
   useEffect(() => {
     if (!open) return;
