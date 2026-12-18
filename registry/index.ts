@@ -1,5 +1,5 @@
 import { actionLabels, TOOL_ACTIONS } from "./actions";
-import { categories } from "./categories";
+import { categories, type CategoryId } from "./categories";
 import { calculatorTools } from "./tools/calculators";
 import { dataTools } from "./tools/data";
 import { developerTools } from "./tools/developer";
@@ -29,6 +29,10 @@ export function getTool(category: string, id: string): ToolConfig | undefined {
 /** Tool ids are unique across categories. */
 export function getToolById(id: string): ToolConfig | undefined {
   return toolsById.get(id);
+}
+
+export function categoryHasTools(category: CategoryId): boolean {
+  return allTools.some((tool) => tool.category === category);
 }
 
 export function toolHref(tool: ToolConfig): string {
