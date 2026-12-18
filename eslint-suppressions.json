@@ -271,11 +271,6 @@
       "count": 1
     }
   },
-  "lib/hooks/useWorkerJob.ts": {
-    "react-hooks/refs": {
-      "count": 1
-    }
-  },
   "lib/sync.ts": {
     "react-hooks/set-state-in-effect": {
       "count": 1
