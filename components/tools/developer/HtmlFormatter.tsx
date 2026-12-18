@@ -242,7 +242,7 @@ export default function HtmlFormatter() {
 interface CodeResultProps {
   state: ReturnType<typeof useWorkerJob<HtmlRequest, HtmlJobResult>>;
   inputText: string;
-  inputRef: React.RefObject<HTMLTextAreaElement>;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
   onMinify: () => void;
 }
 

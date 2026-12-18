@@ -182,7 +182,7 @@ export default function XmlFormatter() {
 interface XmlResultProps {
   state: ReturnType<typeof useWorkerJob<XmlRequest, XmlJobResult>>;
   inputText: string;
-  inputRef: React.RefObject<HTMLTextAreaElement>;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
 }
 
 function XmlResult({ state, inputText, inputRef }: XmlResultProps) {

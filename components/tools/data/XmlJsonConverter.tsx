@@ -307,7 +307,7 @@ interface ConversionResultProps {
   result: XmlJsonJobResult | null;
   inputType: string;
   inputText: string;
-  inputRef: React.RefObject<HTMLTextAreaElement>;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
 }
 
 function ConversionResult({ state, result, inputType, inputText, inputRef }: ConversionResultProps) {

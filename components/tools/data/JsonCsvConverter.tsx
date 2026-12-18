@@ -288,7 +288,7 @@ interface ConversionResultProps {
   result: JsonCsvJobResult | null;
   inputType: string;
   inputText: string;
-  inputRef: React.RefObject<HTMLTextAreaElement>;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
   view: TabularView;
   onView: (view: TabularView) => void;
 }
