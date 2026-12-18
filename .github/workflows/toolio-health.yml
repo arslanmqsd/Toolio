@@ -1,0 +1,48 @@
+name: Toolio health
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TOOLIO_SITE_URL: https://toolio-theta.vercel.app
+  NEXT_PUBLIC_SUPABASE_URL: https://uxnzogywebqmfavevwul.supabase.co
+
+jobs:
+  health:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [public-tools, supabase, account]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install browser dependencies
+        if: matrix.check == 'public-tools'
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Check guest browser output
+        if: matrix.check == 'public-tools'
+        run: node scripts/monitor/check.mjs public-tools
+      - name: Check Supabase Auth and PostgreSQL
+        if: matrix.check == 'supabase'
+        env:
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.TOOLIO_SUPABASE_PUBLISHABLE_KEY }}
+        run: node scripts/monitor/check.mjs supabase
+      - name: Check account routes and signed-in access
+        if: matrix.check == 'account'
+        env:
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.TOOLIO_SUPABASE_PUBLISHABLE_KEY }}
+          TOOLIO_MONITOR_EMAIL: ${{ secrets.TOOLIO_MONITOR_EMAIL }}
+          TOOLIO_MONITOR_PASSWORD: ${{ secrets.TOOLIO_MONITOR_PASSWORD }}
+        run: node scripts/monitor/check.mjs account
