@@ -22,9 +22,7 @@ const literata = Literata({ subsets: ["latin"], variable: "--font-literata", pre
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
-  description: "A collection of handy tools.",
   applicationName: SITE_NAME,
-  openGraph: { type: "website", siteName: SITE_NAME },
 };
 
 export default function RootLayout({

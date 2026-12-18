@@ -6,6 +6,13 @@ import ToolFinder from "@/components/home/ToolFinder";
 import CategoryDot from "@/components/catalog/CategoryDot";
 import ToolCard from "@/components/catalog/ToolCard";
 import { categories, allTools, plannedTools, toolHref } from "@/registry";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata(
+  "Free Online Tools",
+  "Format JSON, decode JWTs, clean CSV files, and edit PDFs with free tools that run in your browser. No sign-up needed.",
+  "/",
+);
 
 const POPULAR_COUNT = 6;
 

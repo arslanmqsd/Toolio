@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CategoryTools from "@/components/catalog/CategoryTools";
 import { IconTile } from "@/components/catalog/icons";
-import { categories, type CategoryId } from "@/registry";
+import { categories, categoryHasTools, type CategoryId } from "@/registry";
+import { pageMetadata } from "@/lib/seo";
 import PageTitle from "@/components/ui/PageTitle";
 
 interface CategoryPageProps {
@@ -21,7 +22,11 @@ function getCategory(id: string) {
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const category = getCategory((await params).category);
-  return category ? { title: `${category.label} tools`, description: category.description, alternates: { canonical: `/tools/${category.id}` } } : {};
+  if (!category) return {};
+
+  const metadata = pageMetadata(`${category.label} tools`, category.description, `/tools/${category.id}`);
+  if (!categoryHasTools(category.id)) metadata.robots = { index: false };
+  return metadata;
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
