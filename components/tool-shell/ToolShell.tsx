@@ -15,9 +15,10 @@ interface ToolShellProps {
   description: string;
   /** The tool's UI: an <InputPanel> followed by an <OutputPanel>. */
   children: ReactNode;
+  afterTool?: ReactNode;
 }
 
-export default function ToolShell({ toolId, category, title, description, children }: ToolShellProps) {
+export default function ToolShell({ toolId, category, title, description, children, afterTool }: ToolShellProps) {
   return (
     <main className="mx-auto max-w-[var(--shell-max)] px-4 py-[var(--shell-py)]">
       <nav aria-label="Breadcrumb" className="mb-3">
@@ -42,6 +43,7 @@ export default function ToolShell({ toolId, category, title, description, childr
           {children}
         </div>
       </ToolIOProvider>
+      {afterTool}
     </main>
   );
 }
