@@ -9,7 +9,7 @@ describe("toolMetadata", () => {
   it("builds title, description, keywords and canonical URL from the registry", () => {
     const tool = getToolById("jwt-decoder")!;
     const metadata = toolMetadata(tool);
-    expect(metadata.title).toBe("JWT Decoder");
+    expect(metadata.title).toEqual({ absolute: "JWT Decoder | Toolio" });
     expect(metadata.description).toBe(toolDescription(tool));
     expect(metadata.description).toContain(tool.description);
     expect(metadata.keywords).toEqual(expect.arrayContaining([...tool.keywords, "developer"]));
@@ -37,6 +37,7 @@ describe("toolMetadata", () => {
 describe("public landing pages", () => {
   it("sets a matching canonical and social URL for the homepage", () => {
     const metadata = pageMetadata("Free Online Tools", "Toolio homepage", "/");
+    expect(metadata.title).toEqual({ absolute: "Free Online Tools | Toolio" });
     expect(metadata.alternates?.canonical).toBe(absoluteUrl("/"));
     expect(metadata.openGraph?.url).toBe(absoluteUrl("/"));
   });

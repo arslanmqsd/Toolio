@@ -21,8 +21,7 @@ export function pageMetadata(title: string, description: string, path: string): 
   const url = absoluteUrl(path);
   const socialTitle = `${title} | ${SITE_NAME}`;
   return {
-    // The root layout's title template adds " | Toolio" to the browser title.
-    title,
+    title: { absolute: socialTitle },
     description,
     alternates: { canonical: url },
     openGraph: {
