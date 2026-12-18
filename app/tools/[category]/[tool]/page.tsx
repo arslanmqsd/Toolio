@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import RecordToolVisit from "@/components/tool-shell/RecordToolVisit";
 import ToolComponent from "@/components/tool-shell/ToolComponent";
+import ToolExample from "@/components/tool-shell/ToolExample";
 import ToolShell from "@/components/tool-shell/ToolShell";
 import { toolMetadata } from "@/lib/seo";
 import { allTools, categories, getTool } from "@/registry";
@@ -28,7 +29,13 @@ export default async function ToolPage({ params }: ToolPageProps) {
   if (!tool) notFound();
 
   return (
-    <ToolShell toolId={tool.id} category={categories[tool.category]} title={tool.title} description={tool.description}>
+    <ToolShell
+      toolId={tool.id}
+      category={categories[tool.category]}
+      title={tool.title}
+      description={tool.description}
+      afterTool={<ToolExample toolId={tool.id} />}
+    >
       <RecordToolVisit id={tool.id} />
       <ToolComponent id={tool.id} />
     </ToolShell>
