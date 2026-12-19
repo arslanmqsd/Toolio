@@ -66,13 +66,24 @@ export default function PdfToMarkdown() {
     formatCancel.current = null;
   }, []);
 
+  function selectFile(next: File | null) {
+    cancelRun();
+    setJob({ status: "idle" });
+    setFile(next);
+    if (!next) {
+      setDoc({ status: "none" });
+    } else if (next.size > PDF_MAX_BYTES) {
+      setDoc({ status: "error", error: `This file is over ${formatBytes(PDF_MAX_BYTES)}, too big to process in the browser.` });
+    } else {
+      setDoc({ status: "opening" });
+    }
+  }
+
   // pdf.js opens the file once, counting pages and catching damaged or locked files; Convert reuses it.
   useEffect(() => {
-    if (!file) return setDoc({ status: "none" });
-    if (file.size > PDF_MAX_BYTES) return setDoc({ status: "error", error: `This file is over ${formatBytes(PDF_MAX_BYTES)}, too big to process in the browser.` });
+    if (!file || file.size > PDF_MAX_BYTES) return;
     let cancelled = false;
     let opened: PdfRenderer | null = null;
-    setDoc({ status: "opening" });
     file
       .arrayBuffer()
       .then((buffer) => (cancelled ? null : openPdfRenderer(new Uint8Array(buffer))))
@@ -89,12 +100,6 @@ export default function PdfToMarkdown() {
       renderer.current = null;
     };
   }, [file]);
-
-  // A new file or page list makes an earlier result out of date.
-  useEffect(() => {
-    cancelRun();
-    setJob({ status: "idle" });
-  }, [cancelRun, file, pagesText]);
 
   useEffect(() => cancelRun, [cancelRun]);
 
@@ -154,11 +159,11 @@ export default function PdfToMarkdown() {
           {file ? (
             <SelectedFile
               file={file}
-              onClear={() => setFile(null)}
+              onClear={() => selectFile(null)}
               detail={doc.status === "ready" ? plural(doc.pages, "page", "pages") : doc.status === "opening" ? "opening…" : undefined}
             />
           ) : (
-            <FileDrop onFiles={([f]) => setFile(f)} accept="application/pdf,.pdf" what="a PDF" />
+            <FileDrop onFiles={([f]) => selectFile(f)} accept="application/pdf,.pdf" what="a PDF" />
           )}
 
           {doc.status === "error" && <Alert title="Couldn't open this PDF">{doc.error}</Alert>}
@@ -181,7 +186,11 @@ export default function PdfToMarkdown() {
             <TextInput
               id="pdf-md-pages"
               value={pagesText}
-              onChange={(e) => setPagesText(e.target.value)}
+              onChange={(e) => {
+                cancelRun();
+                setJob({ status: "idle" });
+                setPagesText(e.target.value);
+              }}
               placeholder="All pages"
               disabled={doc.status !== "ready"}
               aria-invalid={Boolean(pagesError)}
@@ -222,7 +231,7 @@ export default function PdfToMarkdown() {
           ) : (
             <div className="space-y-4">
               {job.skipped > 0 && (
-                <Alert title={`${plural(job.skipped, "page skipped", "pages skipped")}`} tone="warn">
+                <Alert title={plural(job.skipped, "page skipped", "pages skipped")} tone="warn">
                   The skipped pages had no extractable text. For scanned pages, use {ocrLink} first.
                 </Alert>
               )}
