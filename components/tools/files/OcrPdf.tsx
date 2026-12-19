@@ -46,6 +46,9 @@ export default function OcrPdf() {
   const [doc, setDoc] = useState<Doc>({ status: "none" });
   const [language, setLanguage] = useState("eng");
   const [job, setJob] = useState<Job>({ status: "idle" });
+  const outputPanel = useRef<HTMLElement>(null);
+  const fileError = useRef<HTMLDivElement>(null);
+  const startButton = useRef<HTMLButtonElement>(null);
   const renderer = useRef<PdfRenderer | null>(null);
   const ocr = useRef<Tesseract | null>(null);
   /** Bumped to stop a running job; each run checks it still owns the latest number. */
@@ -93,6 +96,22 @@ export default function OcrPdf() {
 
   const outName = file ? file.name.replace(/(\.pdf)?$/i, "-searchable.pdf") : "searchable.pdf";
   const busy = job.status === "loading" || job.status === "reading" || job.status === "saving";
+
+  const outputStage = busy ? "working" : job.status;
+  const hasFileError = doc.status === "error";
+
+  useEffect(() => {
+    if (!window.matchMedia("(max-width: 1023px)").matches) return;
+    // Reveal the output and its header actions once per stage, never on each progress tick.
+    const panel = hasFileError ? fileError.current : outputStage !== "idle" ? outputPanel.current : null;
+    panel?.scrollIntoView({ block: "nearest" });
+  }, [hasFileError, outputStage]);
+
+  function cancel() {
+    stop();
+    setJob({ status: "idle" });
+    requestAnimationFrame(() => startButton.current?.focus());
+  }
 
   async function start() {
     const r = renderer.current;
@@ -178,7 +197,11 @@ export default function OcrPdf() {
             <FileDrop onFiles={([f]) => setFile(f)} accept="application/pdf,.pdf" what="a scanned PDF" />
           )}
 
-          {doc.status === "error" && <Alert title="Couldn't open this PDF">{doc.error}</Alert>}
+          {doc.status === "error" && (
+            <div ref={fileError}>
+              <Alert title="Couldn't open this PDF">{doc.error}</Alert>
+            </div>
+          )}
 
           <Field label="Document language" htmlFor="ocr-language" help="Picking the language the text is written in gives much better results.">
             <Select id="ocr-language" value={language} onChange={(e) => setLanguage(e.target.value)}>
@@ -190,22 +213,22 @@ export default function OcrPdf() {
             </Select>
           </Field>
 
-          <Button variant="primary" icon={ScanText} onClick={start} disabled={doc.status !== "ready" || busy}>
+          <Button ref={startButton} variant="primary" icon={ScanText} onClick={start} disabled={doc.status !== "ready" || busy}>
             Make searchable
           </Button>
           <p className="text-xs text-[color:var(--text-muted)]">
-            Runs on your device: the PDF is never uploaded. The first run downloads the text recognition engine and language (a few MB). Pages keep their look;
-            the recognised text is added invisibly over them.
+            OCR runs on your device. The first run downloads a few MB of recognition files.
           </p>
         </div>
       </InputPanel>
 
       <OutputPanel
+        ref={outputPanel}
         label="Searchable PDF"
         copyText={text || undefined}
         download={job.status === "done" && job.bytes ? { filename: outName, mimeType: "application/pdf", content: job.bytes as Uint8Array<ArrayBuffer> } : undefined}
       >
-        <div aria-live="polite" aria-busy={busy}>
+        <div aria-live="polite">
           {job.status === "idle" ? (
             <p className="text-[color:var(--text-muted)]">{file ? "Pick the language, then press Make searchable." : "Choose a scanned PDF."}</p>
           ) : busy ? (
@@ -218,13 +241,13 @@ export default function OcrPdf() {
                     : `Reading page ${job.page + 1} (${job.done + 1} of ${job.total})…`
               }
               value={job.status === "reading" ? (job.done + job.progress) / job.total : undefined}
-              onCancel={() => {
-                stop();
-                setJob({ status: "idle" });
-              }}
+              onCancel={cancel}
             />
           ) : job.status === "error" ? (
-            <Alert title="Couldn't make this PDF searchable">{job.error}</Alert>
+            <div className="space-y-3">
+              <Alert title="Couldn't make this PDF searchable">{job.error}</Alert>
+              <Button variant="primary" onClick={start}>Try again</Button>
+            </div>
           ) : !job.bytes ? (
             <Alert title={job.pages.length ? "No text found" : "Already searchable"} tone="warn">
               {job.pages.length
@@ -233,13 +256,13 @@ export default function OcrPdf() {
             </Alert>
           ) : (
             <div className="space-y-4">
-              <div role="status" className="space-y-1 font-[family-name:var(--font-ui)]">
+              <div className="space-y-1 font-[family-name:var(--font-ui)]">
                 <p className="text-base">
                   <span className="font-semibold">Text added to {plural(job.pages.length - job.blank, "page", "pages")}</span>
                   <span className="text-[color:var(--text-muted)]"> · {formatBytes(job.bytes.length)}</span>
                 </p>
                 <p className="break-all text-sm text-[color:var(--text-muted)]">
-                  Downloaded as {outName}.{job.hadText > 0 && ` ${plural(job.hadText, "page", "pages")} already had text and ${job.hadText === 1 ? "was" : "were"} left as is.`}
+                  File: {outName}.{job.hadText > 0 && ` ${plural(job.hadText, "page", "pages")} already had text and ${job.hadText === 1 ? "was" : "were"} left as is.`}
                   {job.blank > 0 && ` No text found on ${plural(job.blank, "page", "pages")}.`}
                 </p>
               </div>

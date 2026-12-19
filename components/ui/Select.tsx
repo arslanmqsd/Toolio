@@ -10,7 +10,7 @@ const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElem
     <div className={`relative min-w-0 ${className}`}>
       <select
         ref={ref}
-        className="w-full appearance-none rounded-md border border-[color:var(--border)] bg-[color:var(--surface)] py-2 pl-3 pr-9 text-sm text-[color:var(--text)] hover:border-[color:var(--accent)] focus:outline focus:outline-1 focus:outline-[color:var(--accent)]"
+        className="touch-target w-full appearance-none rounded-md border border-[color:var(--border)] bg-[color:var(--surface)] py-2 pl-3 pr-9 text-sm text-[color:var(--text)] hover:border-[color:var(--accent)] focus:outline focus:outline-1 focus:outline-[color:var(--accent)]"
         {...props}
       >
         {children}

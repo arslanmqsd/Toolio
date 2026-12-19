@@ -68,7 +68,8 @@ export default function FileDrop({
             e.stopPropagation();
             inputRef.current?.click();
           }}
-          className="text-[color:var(--accent-text)] underline">
+          aria-label={`Choose ${what}`}
+          className="touch-target inline-flex items-center justify-center text-[color:var(--accent-text)] underline">
           choose {multiple ? "files" : "one"}
         </button>
       </p>

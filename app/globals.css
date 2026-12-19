@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+@media (max-width: 639px), (pointer: coarse) {
+  .touch-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /*
  * Design tokens. Plain CSS custom properties (not a Tailwind theme extension)
  * so any scope can override them — see the [data-category] block below.
