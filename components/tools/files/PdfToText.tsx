@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText } from "lucide-react";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
@@ -183,14 +184,21 @@ export default function PdfToText() {
             <Alert title="Couldn't read the text">{job.error}</Alert>
           ) : noText ? (
             <Alert title="No text found" tone="warn">
-              These pages have no text to copy. They&apos;re probably scanned images, which need OCR to read.
+              These pages have no text to copy. If they are scanned images, use{" "}
+              <Link className="font-medium underline underline-offset-2" href="/tools/files/ocr-pdf">OCR PDF</Link>{" "}
+              to recognize the text.
             </Alert>
           ) : (
             <>
               <pre className="whitespace-pre-wrap break-words">{output.length > PREVIEW_CHARS ? output.slice(0, PREVIEW_CHARS) + "…" : output}</pre>
               <p role="status" className="mt-4 font-[family-name:var(--font-ui)] text-xs text-[color:var(--text-muted)]">
                 {plural(output.length, "character", "characters")} from {plural(job.pages.length, "page", "pages")}.
-                {empty > 0 && ` ${plural(empty, "page has", "pages have")} no text, maybe scanned.`}
+                {empty > 0 && (
+                  <>
+                    {" "}{plural(empty, "page has", "pages have")} no text. For scanned pages, try{" "}
+                    <Link className="font-medium underline underline-offset-2" href="/tools/files/ocr-pdf">OCR PDF</Link>.
+                  </>
+                )}
                 {output.length > PREVIEW_CHARS && ` Showing the first ${PREVIEW_CHARS.toLocaleString("en-US")}; Copy and Download include everything.`}
               </p>
             </>
