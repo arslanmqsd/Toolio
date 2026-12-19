@@ -146,7 +146,8 @@ export async function openPdfRenderer(bytes: Uint8Array): Promise<PdfRenderer> {
         return annotations.flatMap(({ subtype, url, rect }) => {
           // Links within the document (to a page or heading) have no url; only web links carry over.
           if (subtype !== "Link" || !url || !/^https?:\/\//i.test(url) || rect?.length !== 4 || !rect.every(Number.isFinite)) return [];
-          const [x1, y1, x2, y2] = viewport.convertToViewportRectangle(rect);
+          const [x1, y1] = viewport.convertToViewportPoint(rect[0], rect[1]);
+          const [x2, y2] = viewport.convertToViewportPoint(rect[2], rect[3]);
           return [{ url, x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1) }];
         });
       } finally {
