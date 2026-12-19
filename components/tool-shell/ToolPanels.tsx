@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode, type Ref } from "react";
 import type { DataType } from "@/registry";
 import { useCatalogResult, useToolDownload } from "./tool-io";
 import { panelButtonClass } from "./panel-styles";
@@ -9,7 +9,7 @@ import SendToMenu from "./SendToMenu";
 
 export const panelClass = "flex min-w-0 flex-col rounded-[var(--panel-radius)] border border-[color:var(--border)]";
 export const panelHeaderClass =
-  "flex items-center justify-between border-b border-[color:var(--border)] px-4 py-2 text-xs font-medium text-[color:var(--text-muted)]";
+  "flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--border)] px-4 py-2 text-xs font-medium text-[color:var(--text-muted)]";
 
 interface InputPanelProps {
   label?: string;
@@ -31,6 +31,7 @@ export function InputPanel({ label = "Input", wide = false, children }: InputPan
 }
 
 interface OutputPanelProps {
+  ref?: Ref<HTMLElement>;
   /** Override the export-derived outcome. Pass null when the tool records completion itself. */
   analyticsResult?: unknown;
   label?: string;
@@ -52,13 +53,13 @@ interface OutputPanelProps {
   children: ReactNode;
 }
 
-export function OutputPanel({ label = "Output", copyText, outputType, download, wide = false, onCopy, copyable = true, children, analyticsResult }: OutputPanelProps) {
+export function OutputPanel({ ref, label = "Output", copyText, outputType, download, wide = false, onCopy, copyable = true, children, analyticsResult }: OutputPanelProps) {
   useCatalogResult(analyticsResult !== undefined ? analyticsResult : download?.content ?? copyText);
   return (
-    <section className={`${panelClass} ${wide ? "lg:col-span-full" : ""} font-[family-name:var(--font-output)]`} aria-label={label}>
+    <section ref={ref} className={`${panelClass} ${wide ? "lg:col-span-full" : ""} font-[family-name:var(--font-output)]`} aria-label={label}>
       <div className={panelHeaderClass}>
         <span className="font-[family-name:var(--font-ui)]">{label}</span>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {outputType && copyText && <SendToMenu value={copyText} type={outputType} />}
           {download && <DownloadButton content={download.content ?? copyText} filename={download.filename} mimeType={download.mimeType} />}
           {copyable && <CopyButton text={copyText} onCopied={onCopy} />}

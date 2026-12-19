@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 import type { LucideIcon } from "lucide-react";
 
 type ButtonVariant = "primary" | "secondary";
@@ -19,10 +19,11 @@ const sizeClasses: Record<ButtonSize, string> = {
 
 /** Button styling, also for links that look like buttons. */
 export function buttonClass({ variant = "secondary", size = "md" }: { variant?: ButtonVariant; size?: ButtonSize } = {}) {
-  return `inline-flex items-center justify-center gap-2 rounded-md border font-[family-name:var(--font-ui)] text-sm disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]}`;
+  return `touch-target inline-flex items-center justify-center gap-2 rounded-md border font-[family-name:var(--font-ui)] text-sm disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]}`;
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  ref?: Ref<HTMLButtonElement>;
   /** Lucide icon shown before the label. */
   icon?: LucideIcon;
   variant?: ButtonVariant;
