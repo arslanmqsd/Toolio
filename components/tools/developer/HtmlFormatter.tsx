@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo, useRef, useState } from "react";
-import { useToolInput } from "@/components/tool-shell/tool-io";
+import { useToolInput, useToolIO } from "@/components/tool-shell/tool-io";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
@@ -85,6 +85,7 @@ function createWorker() {
 }
 
 export default function HtmlFormatter() {
+  const recordEvent = useToolIO()?.recordCatalogEvent;
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useToolInput(EXAMPLE, () => setFileBase(null));
   const [mode, setMode] = useState<HtmlRequest["mode"]>("format");
@@ -97,7 +98,13 @@ export default function HtmlFormatter() {
 
   const empty = text.trim() === "";
   const request = useMemo<HtmlRequest | null>(() => (empty ? null : { text, mode, format, minify }), [empty, text, mode, format, minify]);
-  const state = useWorkerJob<HtmlRequest, HtmlJobResult>(createWorker, request, { timeoutMs: TIMEOUT_MS, debounceMs: DEBOUNCE_MS });
+  const state = useWorkerJob<HtmlRequest, HtmlJobResult>(createWorker, request, {
+    timeoutMs: TIMEOUT_MS,
+    debounceMs: DEBOUNCE_MS,
+    onResult: (job, result) => {
+      if (job === request && result.ok) recordEvent?.("complete");
+    },
+  });
   // The last result stays up while the next one is worked out.
   const result = state.status === "done" ? state.result : null;
   const output = result?.ok ? result.output : undefined;
@@ -201,7 +208,7 @@ export default function HtmlFormatter() {
         </div>
       </InputPanel>
 
-      <OutputPanel
+      <OutputPanel analyticsResult={null}
         label={(result?.mode ?? mode) === "minify" ? "Minified" : "Formatted"}
         copyText={empty ? undefined : output}
         outputType="html"

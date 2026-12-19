@@ -1,8 +1,8 @@
 # Tool usage analytics
 
-The first funnel measures JSON Formatter, CSV Cleaner, Word Counter, and OCR PDF. Each tool visit can send one start, one successful completion, and one download. Other tools emit a download when they use the shared download handler. A download means Toolio started the browser download.
+Each tool visit can send one start, one successful completion, and one download. For most tools, starting means editing an input, adding a file, or using a processing control. Completion requires the current successful result. A valid result with zero matches can count. Opening a tool and seeing its initial example do not count.
 
-The text tools start on nonempty input other than their built-in samples. Completion requires current valid JSON, a successful CSV worker result, or the displayed word count. OCR PDF starts when the visitor selects **Make searchable** and completes when it creates a searchable PDF. Opening a page or loading its built-in sample yields no start or completion. The static OCR practice PDF is separate from tool output downloads.
+JSON Formatter, CSV Cleaner, and Word Counter start on nonempty input other than their built-in samples. OCR PDF starts when the visitor selects **Make searchable** and completes when it creates a searchable PDF. For HTML to PDF, successful completion means the browser print dialog was invoked. A download means Toolio started the browser download. The static OCR practice PDF is separate from tool output downloads.
 
 Requests carry a registered tool ID and an event name. Browser privacy signals suppress tracking. Postgres retains daily UTC totals without visitor identifiers, filenames, file contents, pasted inputs, or per-event rows.
 
@@ -21,4 +21,4 @@ where day >= current_date - 14
 order by day desc, tool_id, event;
 ```
 
-These are aggregate tool visits, so totals can include repeat visitors and automated traffic. Compare starts and completions only for the four tools with both events.
+These are aggregate tool visits, so totals can include repeat visitors and automated traffic. Use the collection dates when comparing tools. Earlier production data has starts and completions only for JSON Formatter, CSV Cleaner, Word Counter, and OCR PDF. Downloads were already available across the catalog.

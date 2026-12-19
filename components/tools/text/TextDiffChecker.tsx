@@ -152,7 +152,7 @@ export default function TextDiffChecker() {
             onFile={(file) => loadFile("old", file)}
           />
           <div className="flex items-center justify-center md:pt-7">
-            <Button icon={ArrowLeftRight} size="sm" onClick={swap}>
+            <Button data-tool-start icon={ArrowLeftRight} size="sm" onClick={swap}>
               Swap
             </Button>
           </div>
@@ -168,6 +168,7 @@ export default function TextDiffChecker() {
       </InputPanel>
 
       <OutputPanel
+        analyticsResult={!empty && result.ok ? result : null}
         label="Differences"
         wide
         copyText={!empty && patch ? patch : undefined}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolIO } from "@/components/tool-shell/tool-io";
 import { useEffect, useState } from "react";
 import { History, Trash2 } from "lucide-react";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
@@ -32,6 +33,7 @@ interface CommandBuilderProps {
 
 /** A task picker, its form and the explained command: the frame of the Git and Docker builders. */
 export default function CommandBuilder({ catalog, outputType, shells = false, historyKey }: CommandBuilderProps) {
+  const recordEvent = useToolIO()?.recordCatalogEvent;
   const [taskParam, setTaskParam] = useQueryParam("task");
   // An unknown ?task= falls back to the list.
   const task = (taskParam && catalog.getTask(taskParam)) || null;
@@ -64,6 +66,7 @@ export default function CommandBuilder({ catalog, outputType, shells = false, hi
   const gated = ready ? needsConfirm(ready.steps) && !confirmed : false;
 
   function open(id: string, startValues?: FieldValues) {
+    recordEvent?.("start");
     const next = catalog.getTask(id);
     setForm(next && startValues ? { taskId: id, values: { ...defaultValues(next), ...startValues } } : null);
     setFocus("form");

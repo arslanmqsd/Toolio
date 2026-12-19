@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useMemo, useState, type ReactNode } from "react";
-import { useToolInput } from "@/components/tool-shell/tool-io";
+import { useToolInput, useToolIO } from "@/components/tool-shell/tool-io";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
 import Alert from "@/components/ui/Alert";
 import { CodeTextArea } from "@/components/ui/CodeField";
@@ -135,6 +135,7 @@ function matchesToJson(matches: RegexMatch[]): string {
 }
 
 export default function RegexTester() {
+  const recordEvent = useToolIO()?.recordCatalogEvent;
   const [pattern, setPattern] = useState(EXAMPLE_PATTERN);
   const [flags, setFlags] = useState("g");
   const [text, setText] = useToolInput(EXAMPLE_TEXT);
@@ -163,7 +164,13 @@ export default function RegexTester() {
     () => (syntaxError === null ? { pattern, flags, text } : null),
     [pattern, flags, text, syntaxError],
   );
-  const state = useWorkerJob<MatchRequest, MatchResult>(createMatchWorker, request, { timeoutMs: TIMEOUT_MS, debounceMs: DEBOUNCE_MS });
+  const state = useWorkerJob<MatchRequest, MatchResult>(createMatchWorker, request, {
+    timeoutMs: TIMEOUT_MS,
+    debounceMs: DEBOUNCE_MS,
+    onResult: (job) => {
+      if (job === request) recordEvent?.("complete");
+    },
+  });
 
   function toggleFlag(flag: string) {
     const next = flags.includes(flag) ? flags.replace(flag, "") : flags + flag;
@@ -218,7 +225,7 @@ export default function RegexTester() {
                 type="button"
                 title={title}
                 aria-pressed={flags.includes(flag)}
-                onClick={() => toggleFlag(flag)}
+                data-tool-start onClick={() => toggleFlag(flag)}
                 className={`h-8 w-8 rounded-md border font-[family-name:var(--font-mono)] text-sm ${
                   flags.includes(flag)
                     ? "border-[color:var(--accent)] bg-[color:var(--accent)] text-[color:var(--on-accent)]"
@@ -239,7 +246,7 @@ export default function RegexTester() {
         </div>
       </InputPanel>
 
-      <OutputPanel label="Result" copyText={copyText} outputType={view === "matches" ? "json" : "text"}>
+      <OutputPanel analyticsResult={null} label="Result" copyText={copyText} outputType={view === "matches" ? "json" : "text"}>
         <div className="mb-4 font-[family-name:var(--font-ui)]">
           <SegmentedControl label="View" options={VIEWS} value={view} onChange={setView} />
         </div>

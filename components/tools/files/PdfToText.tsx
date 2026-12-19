@@ -161,7 +161,7 @@ export default function PdfToText() {
         </div>
       </InputPanel>
 
-      <OutputPanel
+      <OutputPanel analyticsResult={job.status === "done" ? job.pages : null}
         label="Text"
         copyText={output || undefined}
         outputType="text"

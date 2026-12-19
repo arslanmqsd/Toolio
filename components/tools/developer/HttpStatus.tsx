@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useToolIO } from "@/components/tool-shell/tool-io";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ExternalLink } from "lucide-react";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
 import SearchInput from "@/components/ui/SearchInput";
@@ -150,6 +151,7 @@ function ExampleQueries({ onPick }: { onPick: (query: string) => void }) {
 }
 
 export default function HttpStatus() {
+  const recordEvent = useToolIO()?.recordCatalogEvent;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [selected, setSelected] = useState<number | null>(null);
@@ -175,10 +177,12 @@ export default function HttpStatus() {
     document.getElementById(optionId(selected))?.scrollIntoView({ block: "nearest" });
   }, [selected, results]);
 
-  function select(code: number) {
+  const select = useCallback((code: number) => {
+    recordEvent?.("start");
+    recordEvent?.("complete");
     setSelected(code);
     window.history.replaceState(null, "", `#${code}`);
-  }
+  }, [recordEvent]);
 
   function pickExample(example: string) {
     setQuery(example);
@@ -200,7 +204,7 @@ export default function HttpStatus() {
   // Typing an exact code shows it straight away.
   useEffect(() => {
     if (/^\d{3}$/.test(query.trim()) && results.length === 1) select(results[0].code);
-  }, [query, results]);
+  }, [query, results, select]);
 
   return (
     <>

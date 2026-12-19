@@ -14,7 +14,12 @@ interface ToolInput {
   read: () => string;
 }
 
+// These tools already record explicit input and job events.
+const explicitEvents = new Set(["json-formatter", "csv-cleaner", "word-counter", "ocr-pdf"]);
+
 interface ToolIOContextValue {
+  analyticsEnabled: boolean;
+  recordCatalogEvent: (event: "start" | "complete") => void;
   tool: ToolConfig;
   recordEvent: (event: ToolEventKind) => void;
   /** Whether the tool has registered a main input that outside data can fill. */
@@ -61,9 +66,13 @@ export function ToolIOProvider({ toolId, analyticsEnabled, children }: ToolIOPro
     sendToolEvent({ toolId, event });
   }, [analyticsEnabled, toolId]);
 
+  const recordCatalogEvent = useCallback((event: "start" | "complete") => {
+    if (!explicitEvents.has(toolId)) recordEvent(event);
+  }, [recordEvent, toolId]);
+
   const context = useMemo(
-    () => ({ tool, hasInput, register, fill, read, recordEvent }),
-    [tool, hasInput, register, fill, read, recordEvent],
+    () => ({ tool, hasInput, register, fill, read, recordEvent, recordCatalogEvent, analyticsEnabled }),
+    [tool, hasInput, register, fill, read, recordEvent, recordCatalogEvent, analyticsEnabled],
   );
   return <ToolIOContext.Provider value={context}>{children}</ToolIOContext.Provider>;
 }
@@ -71,6 +80,14 @@ export function ToolIOProvider({ toolId, analyticsEnabled, children }: ToolIOPro
 /** The current tool page's I/O, or null outside a tool page. */
 export function useToolIO(): ToolIOContextValue | null {
   return useContext(ToolIOContext);
+}
+
+/** Report a committed successful result. The result is only a React dependency. */
+export function useCatalogResult(result: unknown) {
+  const recordEvent = useToolIO()?.recordCatalogEvent;
+  useEffect(() => {
+    if (result != null && result !== false && result !== "") recordEvent?.("complete");
+  }, [recordEvent, result]);
 }
 
 /** Initiate the download before recording it. Only the tool ID and event type are sent. */
@@ -103,6 +120,7 @@ export function useToolInput(initial: string, onFill?: (value: string) => void) 
   useEffect(() => {
     if (!consumedSend.current) return;
     consumedSend.current = false;
+    io?.recordCatalogEvent("start");
     onFill?.(value);
     clearWorkbench();
     // Runs once on mount, for the value read in the initializer above.
@@ -114,16 +132,18 @@ export function useToolInput(initial: string, onFill?: (value: string) => void) 
   const valueRef = useRef(value);
   valueRef.current = value;
   const register = io?.register;
+  const recordCatalogEvent = io?.recordCatalogEvent;
   useEffect(
     () =>
       register?.({
         fill: (next) => {
+          if (next.trim()) recordCatalogEvent?.("start");
           setValue(next);
           onFillRef.current?.(next);
         },
         read: () => valueRef.current,
       }),
-    [register],
+    [register, recordCatalogEvent],
   );
 
   return [value, setValue] as const;

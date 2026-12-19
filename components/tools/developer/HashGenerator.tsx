@@ -119,7 +119,7 @@ export default function HashGenerator() {
         </div>
       </InputPanel>
 
-      <OutputPanel label="Hashes" copyText={rows.find((row) => row.key === "sha256")?.value} outputType="hash">
+      <OutputPanel analyticsResult={digests} label="Hashes" copyText={rows.find((row) => row.key === "sha256")?.value} outputType="hash">
         {source === "file" && !file && (
           <p className="font-[family-name:var(--font-ui)] text-[color:var(--text-muted)]">Choose a file to see its hashes.</p>
         )}

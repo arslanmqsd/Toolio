@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
 import { Printer } from "lucide-react";
-import { useToolInput } from "@/components/tool-shell/tool-io";
+import { useToolInput, useToolIO } from "@/components/tool-shell/tool-io";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
@@ -70,7 +70,7 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024;
  */
 let printFrame: HTMLIFrameElement | null = null;
 
-function printHtml(doc: string) {
+function printHtml(doc: string, onReady: () => void) {
   // afterprint doesn't always fire, so a new print also clears the last one's frame.
   printFrame?.remove();
   const frame = (printFrame = document.createElement("iframe"));
@@ -81,10 +81,12 @@ function printHtml(doc: string) {
   frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
   // load waits for the page's images, so they're in the PDF.
   frame.onload = () => {
-    const win = frame.contentWindow!;
+    const win = frame.contentWindow;
+    if (!win) return;
     win.addEventListener("afterprint", () => frame.remove(), { once: true });
     win.focus();
     win.print();
+    onReady();
   };
   frame.srcdoc = doc;
   document.body.appendChild(frame);
@@ -110,6 +112,7 @@ function FitWidth({ width, children }: { width: number; children: ReactNode }) {
 const PREVIEW_HEIGHT = "40rem";
 
 export default function HtmlToPdf() {
+  const recordEvent = useToolIO()?.recordCatalogEvent;
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useToolInput(EXAMPLE, () => setFileBase(null));
   const [setup, setSetup] = useState<PageSetup>(DEFAULT_SETUP);
@@ -132,11 +135,14 @@ export default function HtmlToPdf() {
   }
 
   function save() {
+    recordEvent?.("start");
     const page = sanitizePage(text);
     // The page's own <title> names the PDF, then the file it came from.
     const title = new DOMParser().parseFromString(text, "text/html").title.trim() || fileBase || "document";
-    printHtml(printDocument(page.body, page.bodyAttributes, setup, title));
-    setPrinted(true);
+    printHtml(printDocument(page.body, page.bodyAttributes, setup, title), () => {
+      setPrinted(true);
+      recordEvent?.("complete");
+    });
   }
 
   return (

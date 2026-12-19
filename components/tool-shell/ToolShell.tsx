@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import FavoriteButton from "./FavoriteButton";
 import { ToolIOProvider } from "./tool-io";
+import ToolWorkspace from "./ToolWorkspace";
 import WorkbenchBanner from "./WorkbenchBanner";
 import PageTitle from "@/components/ui/PageTitle";
 import type { Category } from "@/registry";
@@ -40,9 +41,7 @@ export default function ToolShell({ toolId, category, title, description, childr
       </header>
       <ToolIOProvider key={toolId} toolId={toolId} analyticsEnabled={toolAnalyticsMode() !== "off"}>
         <WorkbenchBanner />
-        <div className="grid grid-cols-1 gap-[var(--panel-gap)] lg:grid-cols-[repeat(var(--shell-columns),minmax(0,1fr))]">
-          {children}
-        </div>
+        <ToolWorkspace>{children}</ToolWorkspace>
       </ToolIOProvider>
       {afterTool}
     </main>

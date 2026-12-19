@@ -97,7 +97,7 @@ export default function PdfCompressor() {
         </div>
       </InputPanel>
 
-      <OutputPanel
+      <OutputPanel analyticsResult={result}
         label="Compressed PDF"
         copyable={false}
         download={result && smaller ? { filename: outName, mimeType: "application/pdf", content: result.bytes as Uint8Array<ArrayBuffer> } : undefined}
