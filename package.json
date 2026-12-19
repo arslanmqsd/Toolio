@@ -27,6 +27,7 @@
     "node-sql-parser": "^5.4.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "6.5.438",
+    "postgres": "4.3.0",
     "prettier": "^3.9.9",
     "react": "19.3.1",
     "react-dom": "19.3.1",

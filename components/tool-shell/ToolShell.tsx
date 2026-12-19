@@ -6,6 +6,7 @@ import { ToolIOProvider } from "./tool-io";
 import WorkbenchBanner from "./WorkbenchBanner";
 import PageTitle from "@/components/ui/PageTitle";
 import type { Category } from "@/registry";
+import { toolAnalyticsMode } from "@/lib/analytics/store";
 
 interface ToolShellProps {
   toolId: string;
@@ -37,7 +38,7 @@ export default function ToolShell({ toolId, category, title, description, childr
         </div>
         <FavoriteButton toolId={toolId} />
       </header>
-      <ToolIOProvider toolId={toolId}>
+      <ToolIOProvider key={toolId} toolId={toolId} analyticsEnabled={toolAnalyticsMode() !== "off"}>
         <WorkbenchBanner />
         <div className="grid grid-cols-1 gap-[var(--panel-gap)] lg:grid-cols-[repeat(var(--shell-columns),minmax(0,1fr))]">
           {children}

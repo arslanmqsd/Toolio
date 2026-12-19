@@ -1,8 +1,8 @@
 "use client";
 
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Wand2 } from "lucide-react";
-import { useToolInput } from "@/components/tool-shell/tool-io";
+import { useToolInput, useToolIO } from "@/components/tool-shell/tool-io";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
@@ -65,6 +65,7 @@ function Summary({ stats, input, output }: { stats: JsonStats; input: string; ou
 export default function JsonFormatter() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useToolInput(EXAMPLE);
+  const recordEvent = useToolIO()?.recordEvent;
   const [mode, setMode] = useState<Mode>("format");
   const [indent, setIndent] = useState<Indent>("2");
   const [sortKeys, setSortKeys] = useState(false);
@@ -76,6 +77,12 @@ export default function JsonFormatter() {
     [deferredText, mode, indent, sortKeys],
   );
   const repair = useMemo(() => (result.ok ? null : repairJson(deferredText)), [result.ok, deferredText]);
+
+  useEffect(() => {
+    if (text === EXAMPLE || !text.trim()) return;
+    recordEvent?.("start");
+    if (deferredText === text && result.ok) recordEvent?.("complete");
+  }, [deferredText, recordEvent, result.ok, text]);
 
   function showError(offset: number) {
     const input = inputRef.current;

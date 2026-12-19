@@ -9,7 +9,7 @@ import FileDrop from "@/components/ui/FileDrop";
 import TaskProgress from "@/components/ui/TaskProgress";
 import { formatBytes } from "@/lib/format-bytes";
 import { plural } from "@/lib/notices";
-import { saveFile } from "@/lib/save-file";
+import { useToolDownload } from "@/components/tool-shell/tool-io";
 import { PDF_MAX_BYTES, pdfErrorMessage } from "@/lib/tools/files/pdf-errors";
 import { turnsToDegrees } from "@/lib/tools/files/pdf-organize";
 import type { PdfOrganizeRequest } from "@/lib/tools/files/pdf-organize.worker";
@@ -54,6 +54,7 @@ function turnLabel(turns: number): string {
 }
 
 export default function RotatePdf() {
+  const saveFile = useToolDownload();
   const [items, setItems] = useState<Item[]>([]);
   const [job, setJob] = useState<Job>({ status: "idle" });
   const nextId = useRef(0);

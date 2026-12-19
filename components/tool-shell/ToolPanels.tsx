@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import type { DataType } from "@/registry";
-import { saveFile } from "@/lib/save-file";
+import { useToolDownload } from "./tool-io";
 import { panelButtonClass } from "./panel-styles";
 import SaveSnippetButton from "./SaveSnippetButton";
 import SendToMenu from "./SendToMenu";
@@ -112,6 +112,7 @@ interface DownloadButtonProps {
 }
 
 export function DownloadButton({ content, filename, mimeType }: DownloadButtonProps) {
+  const saveFile = useToolDownload();
   const empty = !(content instanceof Blob ? content.size : content?.length);
 
   function save() {

@@ -3,6 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useWorkbench } from "@/components/workbench/context";
 import { getToolById, type ToolConfig } from "@/registry";
+import { sendToolEvent } from "@/lib/analytics/send-tool-event";
+import type { ToolEventKind } from "@/lib/analytics/tool-events";
+import { saveFile } from "@/lib/save-file";
 
 interface ToolInput {
   /** Replaces the tool's main input with outside data. */
@@ -13,6 +16,7 @@ interface ToolInput {
 
 interface ToolIOContextValue {
   tool: ToolConfig;
+  recordEvent: (event: ToolEventKind) => void;
   /** Whether the tool has registered a main input that outside data can fill. */
   hasInput: boolean;
   register: (input: ToolInput) => () => void;
@@ -24,7 +28,13 @@ interface ToolIOContextValue {
 const ToolIOContext = createContext<ToolIOContextValue | null>(null);
 
 /** Connects a tool page to the workbench: its input can be filled from outside, its output sent on. */
-export function ToolIOProvider({ toolId, children }: { toolId: string; children: ReactNode }) {
+interface ToolIOProviderProps {
+  toolId: string;
+  analyticsEnabled: boolean;
+  children: ReactNode;
+}
+
+export function ToolIOProvider({ toolId, analyticsEnabled, children }: ToolIOProviderProps) {
   const tool = getToolById(toolId);
   if (!tool) throw new Error(`Unknown tool "${toolId}".`);
 
@@ -43,9 +53,17 @@ export function ToolIOProvider({ toolId, children }: { toolId: string; children:
   const fill = useCallback((value: string) => input.current?.fill(value), []);
   const read = useCallback(() => input.current?.read() ?? null, []);
 
+  const seenEvents = useRef(new Set<ToolEventKind>());
+  const recordEvent = useCallback((event: ToolEventKind) => {
+    const seen = seenEvents.current;
+    if (!analyticsEnabled || seen.has(event) || (event === "complete" && !seen.has("start"))) return;
+    seen.add(event);
+    sendToolEvent({ toolId, event });
+  }, [analyticsEnabled, toolId]);
+
   const context = useMemo(
-    () => ({ tool, hasInput, register, fill, read }),
-    [tool, hasInput, register, fill, read],
+    () => ({ tool, hasInput, register, fill, read, recordEvent }),
+    [tool, hasInput, register, fill, read, recordEvent],
   );
   return <ToolIOContext.Provider value={context}>{children}</ToolIOContext.Provider>;
 }
@@ -53,6 +71,15 @@ export function ToolIOProvider({ toolId, children }: { toolId: string; children:
 /** The current tool page's I/O, or null outside a tool page. */
 export function useToolIO(): ToolIOContextValue | null {
   return useContext(ToolIOContext);
+}
+
+/** Initiate the download before recording it. Only the tool ID and event type are sent. */
+export function useToolDownload() {
+  const recordEvent = useToolIO()?.recordEvent;
+  return useCallback((...file: Parameters<typeof saveFile>) => {
+    saveFile(...file);
+    recordEvent?.("download");
+  }, [recordEvent]);
 }
 
 /**

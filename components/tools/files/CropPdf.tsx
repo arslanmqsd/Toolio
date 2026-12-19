@@ -12,7 +12,7 @@ import SelectedFile from "@/components/ui/SelectedFile";
 import TaskProgress from "@/components/ui/TaskProgress";
 import { formatBytes } from "@/lib/format-bytes";
 import { plural } from "@/lib/notices";
-import { saveFile } from "@/lib/save-file";
+import { useToolDownload } from "@/components/tool-shell/tool-io";
 import { NO_CROP, clampMargins, contentMargins, isNoCrop, padMargins, unionMargins, type Margins, type PageCrop } from "@/lib/tools/files/pdf-crop";
 import type { PdfCropRequest } from "@/lib/tools/files/pdf-crop.worker";
 import { pdfErrorMessage } from "@/lib/tools/files/pdf-errors";
@@ -81,6 +81,7 @@ async function pagePixels(renderer: PdfRenderer, index: number) {
 type Job = { status: "idle" } | { status: "working" } | { status: "done"; bytes: Uint8Array; pages: number } | { status: "error"; error: string };
 
 export default function CropPdf() {
+  const saveFile = useToolDownload();
   const [file, setFile] = useState<File | null>(null);
   // No grid of previews here: just the page being cropped, drawn large.
   const { doc, renderer } = usePdfPages(file, 0);
