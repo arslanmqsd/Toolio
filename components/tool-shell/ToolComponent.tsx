@@ -75,6 +75,7 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "pdf-page-organizer": dynamic(() => import("@/components/tools/files/PdfPageOrganizer"), { loading: ToolLoading }),
   "pdf-splitter": dynamic(() => import("@/components/tools/files/PdfSplitter"), { loading: ToolLoading }),
   "pdf-to-image": dynamic(() => import("@/components/tools/files/PdfToImage"), { loading: ToolLoading }),
+  "pdf-to-markdown": dynamic(() => import("@/components/tools/files/PdfToMarkdown"), { loading: ToolLoading }),
   "pdf-to-text": dynamic(() => import("@/components/tools/files/PdfToText"), { loading: ToolLoading }),
   "pdf-watermark": dynamic(() => import("@/components/tools/files/PdfWatermark"), { loading: ToolLoading }),
   "ocr-pdf": dynamic(() => import("@/components/tools/files/OcrPdf"), { loading: ToolLoading }),

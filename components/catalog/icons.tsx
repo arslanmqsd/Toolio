@@ -113,6 +113,7 @@ const toolIcons: Record<string, LucideIcon> = {
   "pdf-watermark": Stamp,
   "pdf-metadata-editor": FilePen,
   "pdf-to-text": FileType,
+  "pdf-to-markdown": FileCode,
   "rotate-pdf": RotateCw,
   "pdf-page-numbers": ListOrdered,
   "pdf-editor": PenLine,
