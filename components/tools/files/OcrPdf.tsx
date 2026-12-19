@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ScanText } from "lucide-react";
 import type { Worker as Tesseract } from "tesseract.js";
@@ -252,7 +253,13 @@ export default function OcrPdf() {
             <Alert title={job.pages.length ? "No text found" : "Already searchable"} tone="warn">
               {job.pages.length
                 ? `No text could be read on ${job.pages.length === 1 ? "the page" : `the ${job.pages.length} pages`} without it. Check the language, or the scan may be too faint or blurry.`
-                : "Every page already has text you can select, so there's nothing to add. PDF to Text can pull it out."}
+                : (
+                  <>
+                    Every page already has selectable text. Use{" "}
+                    <Link className="font-medium underline underline-offset-2" href="/tools/files/pdf-to-text">PDF to Text</Link>{" "}
+                    to extract it.
+                  </>
+                )}
             </Alert>
           ) : (
             <div className="space-y-4">

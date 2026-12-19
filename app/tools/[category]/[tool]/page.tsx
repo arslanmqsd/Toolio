@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import RecordToolVisit from "@/components/tool-shell/RecordToolVisit";
+import RelatedPdfTools from "@/components/tool-shell/RelatedPdfTools";
 import ToolComponent from "@/components/tool-shell/ToolComponent";
 import ToolExample from "@/components/tool-shell/ToolExample";
 import ToolShell from "@/components/tool-shell/ToolShell";
@@ -34,7 +35,12 @@ export default async function ToolPage({ params }: ToolPageProps) {
       category={categories[tool.category]}
       title={tool.title}
       description={tool.description}
-      afterTool={<ToolExample toolId={tool.id} />}
+      afterTool={
+        <>
+          <RelatedPdfTools toolId={tool.id} />
+          <ToolExample toolId={tool.id} />
+        </>
+      }
     >
       <RecordToolVisit id={tool.id} />
       <ToolComponent id={tool.id} />
