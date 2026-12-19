@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { useToolInput } from "@/components/tool-shell/tool-io";
+import { useToolInput, useToolIO } from "@/components/tool-shell/tool-io";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
@@ -53,6 +53,7 @@ function createWorker() {
 const count = (n: number, one: string, many: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 export default function XmlFormatter() {
+  const recordEvent = useToolIO()?.recordCatalogEvent;
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useToolInput(EXAMPLE, () => setFile(null));
   const [mode, setMode] = useState<XmlRequest["mode"]>("format");
@@ -63,7 +64,13 @@ export default function XmlFormatter() {
 
   const empty = text.trim() === "";
   const request = useMemo<XmlRequest | null>(() => (empty ? null : { text, mode, options }), [empty, text, mode, options]);
-  const state = useWorkerJob<XmlRequest, XmlJobResult>(createWorker, request, { timeoutMs: TIMEOUT_MS, debounceMs: DEBOUNCE_MS });
+  const state = useWorkerJob<XmlRequest, XmlJobResult>(createWorker, request, {
+    timeoutMs: TIMEOUT_MS,
+    debounceMs: DEBOUNCE_MS,
+    onResult: (job, result) => {
+      if (job === request && result.ok) recordEvent?.("complete");
+    },
+  });
   // The last result stays up while the next one is worked out.
   const result = state.status === "done" ? state.result : null;
   const output = result?.ok ? result.output : undefined;
@@ -157,7 +164,7 @@ export default function XmlFormatter() {
         </div>
       </InputPanel>
 
-      <OutputPanel
+      <OutputPanel analyticsResult={null}
         label={shownMode === "minify" ? "Minified" : "Formatted"}
         copyText={empty ? undefined : output}
         outputType="xml"

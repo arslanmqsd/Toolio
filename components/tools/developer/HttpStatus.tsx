@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolIO } from "@/components/tool-shell/tool-io";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ExternalLink } from "lucide-react";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
@@ -150,6 +151,7 @@ function ExampleQueries({ onPick }: { onPick: (query: string) => void }) {
 }
 
 export default function HttpStatus() {
+  const recordEvent = useToolIO()?.recordCatalogEvent;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [selected, setSelected] = useState<number | null>(null);
@@ -176,6 +178,8 @@ export default function HttpStatus() {
   }, [selected, results]);
 
   function select(code: number) {
+    recordEvent?.("start");
+    recordEvent?.("complete");
     setSelected(code);
     window.history.replaceState(null, "", `#${code}`);
   }

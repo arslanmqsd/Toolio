@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { useToolInput } from "@/components/tool-shell/tool-io";
+import { useToolInput, useToolIO } from "@/components/tool-shell/tool-io";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
@@ -110,6 +110,7 @@ function directionOf(text: string, current: Direction): Direction {
 const count = (n: number, one: string, many: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 export default function XmlJsonConverter() {
+  const recordEvent = useToolIO()?.recordCatalogEvent;
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [direction, setDirection] = useState<Direction>("xml-to-json");
   const [text, setText] = useToolInput(EXAMPLE_XML, (value) => {
@@ -132,7 +133,13 @@ export default function XmlJsonConverter() {
     if (toJson) return { direction: "xml-to-json", text, options: { ...readOptions, attributePrefix: prefix, indent: indentText(jsonIndent) } };
     return { direction: "json-to-xml", text, options: { ...writeOptions, attributePrefix: prefix, indent: indentText(xmlIndent) } };
   }, [empty, toJson, text, readOptions, writeOptions, prefix, jsonIndent, xmlIndent]);
-  const state = useWorkerJob<XmlJsonRequest, XmlJsonJobResult>(createWorker, request, { timeoutMs: TIMEOUT_MS, debounceMs: DEBOUNCE_MS });
+  const state = useWorkerJob<XmlJsonRequest, XmlJsonJobResult>(createWorker, request, {
+    timeoutMs: TIMEOUT_MS,
+    debounceMs: DEBOUNCE_MS,
+    onResult: (job, result) => {
+      if (job === request && result.ok) recordEvent?.("complete");
+    },
+  });
   // The last result stays up while the next one is worked out, but not one for the other direction.
   const result = state.status === "done" && state.result.direction === direction ? state.result : null;
   const output = result?.ok ? result.output : undefined;
@@ -276,7 +283,7 @@ export default function XmlJsonConverter() {
         </div>
       </InputPanel>
 
-      <OutputPanel label={otherType} copyText={empty ? undefined : output} outputType={toJson ? "json" : "xml"} download={download}>
+      <OutputPanel analyticsResult={null} label={otherType} copyText={empty ? undefined : output} outputType={toJson ? "json" : "xml"} download={download}>
         {empty ? (
           <Alert title="Nothing to convert" tone="warn">
             <p>Paste {inputType} into the input, or drop a file.</p>

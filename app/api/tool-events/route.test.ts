@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { incrementToolEvent, toolAnalyticsMode } from "@/lib/analytics/store";
+import { allTools } from "@/registry";
 import { POST } from "./route";
 
 vi.mock("@/lib/analytics/store", () => ({
@@ -34,17 +35,19 @@ describe("tool event collection", () => {
     { ...valid, input: "private text" },
     { ...valid, event: "private text" },
     { ...valid, toolId: "private.pdf" },
-    { toolId: "pdf-merger", event: "complete" },
     { ...valid, input: "x".repeat(200) },
   ])("rejects unauthorized fields, tools, events and large bodies without writing", async (body) => {
     expect((await post(body)).status).toBe(400);
     expect(incrementToolEvent).not.toHaveBeenCalled();
   });
 
-  it("accepts download events for other registered tools", async () => {
-    const download = { toolId: "pdf-merger", event: "download" };
-    expect((await post(download)).status).toBe(204);
-    expect(incrementToolEvent).toHaveBeenCalledExactlyOnceWith(download);
+  it.each(["start", "complete", "download"])("accepts %s for the full tool catalog", async (event) => {
+    for (const { id: toolId } of allTools) {
+      const body = { toolId, event };
+      expect((await post(body)).status).toBe(204);
+      expect(incrementToolEvent).toHaveBeenLastCalledWith(body);
+    }
+    expect(incrementToolEvent).toHaveBeenCalledTimes(allTools.length);
   });
 
   it("accepts browser same-origin metadata when a platform proxy rewrites the URL", async () => {

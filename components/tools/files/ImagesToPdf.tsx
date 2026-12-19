@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolIO } from "@/components/tool-shell/tool-io";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FileOutput } from "lucide-react";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
@@ -78,6 +79,7 @@ interface ImagesToPdfProps {
 }
 
 export default function ImagesToPdf({ source, initialSize = "image", outName: fixedName, emptyText = "Add images to turn into a PDF, one page each." }: ImagesToPdfProps) {
+  const recordEvent = useToolIO()?.recordCatalogEvent;
   const [items, setItems] = useState<Item[]>([]);
   const [size, setSize] = useState<PageSize>(initialSize);
   const [margin, setMargin] = useState<Margin>("0");
@@ -137,6 +139,7 @@ export default function ImagesToPdf({ source, initialSize = "image", outName: fi
   }
 
   async function start() {
+    recordEvent?.("start");
     const id = ++run.current;
     const total = items.length;
     const images: PreparedImage[] = [];

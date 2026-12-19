@@ -80,7 +80,7 @@ export default function SemverCalculator() {
         </div>
       </InputPanel>
 
-      <OutputPanel label="Matches" copyText={matchingList || undefined} outputType="text">
+      <OutputPanel analyticsResult={deferredVersions === versionsText ? result : null} label="Matches" copyText={matchingList || undefined} outputType="text">
         <div className="space-y-5">
           {analysis === null ? (
             <p className={muted}>Type a range to check the versions against.</p>

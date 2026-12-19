@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { useToolInput } from "@/components/tool-shell/tool-io";
+import { useToolInput, useToolIO } from "@/components/tool-shell/tool-io";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
@@ -15,6 +15,7 @@ import { filterTemplates, mergeGitignore, orderTemplateIds, templatesFromText } 
 const labels = new Map(TEMPLATES.map((t) => [t.id, t.label]));
 
 export default function GitignoreGenerator() {
+  const recordEvent = useToolIO()?.recordCatalogEvent;
   // The selection lives in the tool's main input as "node, vscode, macos", so a saved snippet, sent
   // text or a pasted list of names can fill it.
   const [nothingFound, setNothingFound] = useState(false);
@@ -32,6 +33,7 @@ export default function GitignoreGenerator() {
   );
 
   function select(ids: string[]) {
+    if (ids.length) recordEvent?.("start");
     setNothingFound(false);
     setValue(orderTemplateIds(ids).join(", "));
   }

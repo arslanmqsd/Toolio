@@ -214,7 +214,7 @@ export default function PdfToImage() {
         </div>
       </InputPanel>
 
-      <OutputPanel
+      <OutputPanel analyticsResult={job.status === "done" ? job.outputs : null}
         label={job.status === "done" && job.outputs.length > 1 ? "Images" : "Image"}
         copyable={false}
         download={single ? { filename: single.name, mimeType: MIME[format], content: single.blob } : undefined}

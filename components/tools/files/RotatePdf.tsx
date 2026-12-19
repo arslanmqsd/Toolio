@@ -242,7 +242,7 @@ export default function RotatePdf() {
         </div>
       </InputPanel>
 
-      <OutputPanel
+      <OutputPanel analyticsResult={job.status === "done" ? job.outputs : null}
         label={job.status === "done" && job.outputs.length > 1 ? "Rotated PDFs" : "Rotated PDF"}
         copyable={false}
         download={single ? { filename: single.name, mimeType: "application/pdf", content: single.blob } : undefined}

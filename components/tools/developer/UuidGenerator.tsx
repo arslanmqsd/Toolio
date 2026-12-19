@@ -104,7 +104,7 @@ export default function UuidGenerator() {
             </Field>
           )}
 
-          <Button icon={RefreshCw} onClick={() => setRound((r) => r + 1)} disabled={!countValid}>
+          <Button data-tool-start icon={RefreshCw} onClick={() => setRound((r) => r + 1)} disabled={!countValid}>
             Generate new
           </Button>
         </div>

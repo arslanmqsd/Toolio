@@ -195,7 +195,7 @@ export default function PdfSplitter() {
         </div>
       </InputPanel>
 
-      <OutputPanel
+      <OutputPanel analyticsResult={split.status === "done" ? split.outputs : null}
         label={split.status === "done" && split.outputs.length > 1 ? "PDFs" : "Extracted PDF"}
         copyable={false}
         download={single ? { filename: single.name, mimeType: "application/pdf", content: single.bytes as Uint8Array<ArrayBuffer> } : undefined}

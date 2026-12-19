@@ -205,7 +205,7 @@ export default function GitDiffViewer() {
         </div>
       </InputPanel>
 
-      <OutputPanel label="Changes" wide>
+      <OutputPanel label="Changes" wide analyticsResult={result?.ok && deferred === text ? result : null}>
         <div className="space-y-4 font-[family-name:var(--font-ui)]">{body()}</div>
       </OutputPanel>
     </>

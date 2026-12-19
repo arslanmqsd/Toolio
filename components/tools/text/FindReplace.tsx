@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useToolInput } from "@/components/tool-shell/tool-io";
+import { useToolInput, useToolIO } from "@/components/tool-shell/tool-io";
 import { InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
 import Alert from "@/components/ui/Alert";
 import Checkbox from "@/components/ui/Checkbox";
@@ -23,6 +23,7 @@ function createWorker() {
 const muted = "font-[family-name:var(--font-ui)] text-[color:var(--text-muted)]";
 
 export default function FindReplace() {
+  const recordEvent = useToolIO()?.recordCatalogEvent;
   const [text, setText] = useToolInput(EXAMPLE);
   const [find, setFind] = useState("Sam");
   const [replace, setReplace] = useState("Jordan");
@@ -44,7 +45,13 @@ export default function FindReplace() {
     () => (find && syntaxError === null ? { text, find, replace, regex, matchCase, wholeWord } : null),
     [text, find, replace, regex, matchCase, wholeWord, syntaxError],
   );
-  const state = useWorkerJob<FindReplaceRequest, FindReplaceResult>(createWorker, request, { timeoutMs: TIMEOUT_MS, debounceMs: DEBOUNCE_MS });
+  const state = useWorkerJob<FindReplaceRequest, FindReplaceResult>(createWorker, request, {
+    timeoutMs: TIMEOUT_MS,
+    debounceMs: DEBOUNCE_MS,
+    onResult: (job) => {
+      if (job === request) recordEvent?.("complete");
+    },
+  });
 
   // With nothing to find, the text passes through unchanged.
   const result = !find ? { output: text, count: 0 } : state.status === "done" && !syntaxError ? state.result : null;
@@ -87,7 +94,7 @@ export default function FindReplace() {
         </div>
       </InputPanel>
 
-      <OutputPanel
+      <OutputPanel analyticsResult={null}
         label="Result"
         copyText={result?.output || undefined}
         outputType="text"

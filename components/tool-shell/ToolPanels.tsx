@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import type { DataType } from "@/registry";
-import { useToolDownload } from "./tool-io";
+import { useCatalogResult, useToolDownload } from "./tool-io";
 import { panelButtonClass } from "./panel-styles";
 import SaveSnippetButton from "./SaveSnippetButton";
 import SendToMenu from "./SendToMenu";
@@ -31,6 +31,8 @@ export function InputPanel({ label = "Input", wide = false, children }: InputPan
 }
 
 interface OutputPanelProps {
+  /** Override the export-derived outcome. Pass null when the tool records completion itself. */
+  analyticsResult?: unknown;
   label?: string;
   /** Text placed on the clipboard by the copy button. Omit to disable copying. */
   copyText?: string;
@@ -50,7 +52,8 @@ interface OutputPanelProps {
   children: ReactNode;
 }
 
-export function OutputPanel({ label = "Output", copyText, outputType, download, wide = false, onCopy, copyable = true, children }: OutputPanelProps) {
+export function OutputPanel({ label = "Output", copyText, outputType, download, wide = false, onCopy, copyable = true, children, analyticsResult }: OutputPanelProps) {
+  useCatalogResult(analyticsResult !== undefined ? analyticsResult : download?.content ?? copyText);
   return (
     <section className={`${panelClass} ${wide ? "lg:col-span-full" : ""} font-[family-name:var(--font-output)]`} aria-label={label}>
       <div className={panelHeaderClass}>

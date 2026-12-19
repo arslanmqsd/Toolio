@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { useToolInput } from "@/components/tool-shell/tool-io";
+import { useToolInput, useToolIO } from "@/components/tool-shell/tool-io";
 import { CopyButton, InputPanel, OutputPanel } from "@/components/tool-shell/ToolPanels";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
@@ -50,6 +50,7 @@ function createWorker() {
 }
 
 export default function JsonPathTester() {
+  const recordEvent = useToolIO()?.recordCatalogEvent;
   const jsonRef = useRef<HTMLTextAreaElement>(null);
   const pathRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useToolInput(EXAMPLE_JSON);
@@ -57,7 +58,13 @@ export default function JsonPathTester() {
   const [view, setView] = useState<(typeof VIEWS)[number]["id"]>("list");
 
   const request = useMemo<Request>(() => ({ text, path }), [text, path]);
-  const state = useWorkerJob<Request, JsonPathOutcome>(createWorker, request, { timeoutMs: TIMEOUT_MS, debounceMs: DEBOUNCE_MS });
+  const state = useWorkerJob<Request, JsonPathOutcome>(createWorker, request, {
+    timeoutMs: TIMEOUT_MS,
+    debounceMs: DEBOUNCE_MS,
+    onResult: (job, result) => {
+      if (job === request && result.kind === "matches") recordEvent?.("complete");
+    },
+  });
   const outcome = state.status === "done" ? state.result : null;
 
   function clear() {
@@ -96,7 +103,7 @@ export default function JsonPathTester() {
         </div>
       </InputPanel>
 
-      <OutputPanel
+      <OutputPanel analyticsResult={null}
         label="Results"
         copyText={outcome?.kind === "matches" && outcome.total > 0 ? outcome.valuesJson : undefined}
         outputType="json"

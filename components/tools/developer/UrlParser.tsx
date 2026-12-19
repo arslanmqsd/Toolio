@@ -458,7 +458,7 @@ export default function UrlParser() {
         </div>
       </InputPanel>
 
-      <OutputPanel label="Parts" copyText={url ? url.input : undefined} outputType="url" wide>
+      <OutputPanel analyticsResult={url} label="Parts" copyText={url ? url.input : undefined} outputType="url" wide>
         {empty ? (
           <Alert title="Nothing to parse" tone="warn">
             <p>Paste a URL into the input.</p>
