@@ -46,7 +46,7 @@ function useCyclingPlaceholder(paused: boolean): string {
 
   useEffect(() => {
     const full = PLACEHOLDERS[index].length;
-    if (reducedMotion) {
+    if (paused || reducedMotion) {
       setTyped(full);
       return;
     }
@@ -58,7 +58,7 @@ function useCyclingPlaceholder(paused: boolean): string {
       });
     }, TYPE_MS);
     return () => clearInterval(timer);
-  }, [index, reducedMotion]);
+  }, [index, paused, reducedMotion]);
 
   return PLACEHOLDERS[index].slice(0, typed);
 }
@@ -71,17 +71,18 @@ function useShortcutLabel(): string | null {
   return label;
 }
 
-export default function HomeSearch() {
+export default function HomeSearch({ showExamples = true }: { showExamples?: boolean }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const placeholder = useCyclingPlaceholder(query !== "");
+  const placeholder = useCyclingPlaceholder(!showExamples || query !== "");
   const shortcut = useShortcutLabel();
 
   const results = useMemo(() => search(query), [query]);
   const hasQuery = query.trim() !== "";
+  const hasResults = hasQuery && results.length > 0;
 
   useEffect(() => {
     if (consumeSearchFocus()) inputRef.current?.focus();
@@ -90,12 +91,12 @@ export default function HomeSearch() {
   useEffect(() => setActive(0), [query]);
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "ArrowDown" && results.length) {
+    if ((event.key === "ArrowDown" || event.key === "ArrowUp") && hasResults) {
       event.preventDefault();
-      setActive((i) => (i + 1) % results.length);
-    } else if (event.key === "ArrowUp" && results.length) {
-      event.preventDefault();
-      setActive((i) => (i - 1 + results.length) % results.length);
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      const next = (active + step + results.length) % results.length;
+      setActive(next);
+      document.getElementById(`${listId}-${next}`)?.scrollIntoView({ block: "nearest" });
     } else if (event.key === "Enter") {
       event.preventDefault();
       openActive();
@@ -121,10 +122,11 @@ export default function HomeSearch() {
             type="text"
             role="combobox"
             aria-label="Search tools"
-            aria-expanded={hasQuery}
-            aria-controls={listId}
+            aria-expanded={hasResults}
+            aria-controls={hasResults ? listId : undefined}
             aria-autocomplete="list"
             aria-activedescendant={hasQuery && results[active] ? `${listId}-${active}` : undefined}
+            placeholder={showExamples ? undefined : "Search tools"}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
@@ -132,7 +134,7 @@ export default function HomeSearch() {
             spellCheck={false}
             className="w-full bg-transparent py-2.5 text-base outline-none sm:text-[17px]"
           />
-          {query === "" && (
+          {showExamples && query === "" && (
             <span
               aria-hidden
               className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-nowrap text-base text-[color:var(--text-muted)] sm:text-[17px]"
@@ -154,9 +156,9 @@ export default function HomeSearch() {
       </div>
 
       {hasQuery && (
-        <div className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-lg border border-[color:var(--border)] bg-[color:var(--surface-raised)]">
+        <div className="absolute inset-x-0 top-full z-20 mt-2 max-h-[min(24rem,50dvh)] overflow-y-auto overscroll-contain rounded-lg border border-[color:var(--border)] bg-[color:var(--surface-raised)]">
           {results.length === 0 ? (
-            <p className="px-5 py-4 text-sm text-[color:var(--text-muted)]">
+            <p role="status" className="px-5 py-4 text-sm text-[color:var(--text-muted)]">
               No tool does that yet. Try describing it another way, or browse the categories below.
             </p>
           ) : (

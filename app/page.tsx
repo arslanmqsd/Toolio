@@ -48,7 +48,7 @@ export default function Home() {
   return (
     <main>
       {/* Search first, the full directory beside it: the page is a way into the tools, not a pitch. */}
-      <section className="mx-auto grid max-w-6xl gap-12 px-4 pb-16 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 pb-16 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
         <div>
           <h1 className="max-w-xl text-[2.5rem] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[3.25rem]">{allTools.length} tools that run in your browser.</h1>
           <p className="mt-5 max-w-lg text-[color:var(--text-muted)] sm:text-lg">
