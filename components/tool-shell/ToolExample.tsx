@@ -37,6 +37,26 @@ const examples: Record<string, Example | undefined> = {
     output: { label: "Expected counts", text: "Words: 4\nCharacters: 24\nCharacters without spaces: 21\nSentences: 2\nLines: 2" },
     tip: "Spaces between words and the line break count toward Characters. Characters without spaces excludes that whitespace and still includes punctuation.",
   },
+  "pdf-to-markdown": {
+    title: "Convert one page of release notes to Markdown",
+    instruction: "Download the sample PDF and choose it in the PDF panel. Leave Pages blank and select Convert to Markdown. Compare your result with the expected output, then open Preview to see the formatting.",
+    input: {
+      label: "Text in the sample PDF",
+      text: "Release Notes\n\nThe release checklist records each task and its owner.\n\nTask           Owner\nCheck draft    Ada\nPublish notes  Ben\n\n• Check spelling\n• Share the notes",
+    },
+    output: {
+      label: "Expected Markdown",
+      text: "# Release Notes\n\nThe release checklist records each task and its owner.\n\n| Task | Owner |\n| --- | --- |\n| Check draft | Ada |\n| Publish notes | Ben |\n\n- Check spelling\n- Share the notes",
+    },
+    download: { href: "/examples/release-notes.pdf", label: "Download the sample release notes PDF" },
+    tip: (
+      <>
+        If you can&apos;t select text in your PDF because it&apos;s a scan, make it searchable with{" "}
+        <Link className="font-medium underline underline-offset-2" href="/tools/files/ocr-pdf">OCR PDF</Link>{" "}
+        first, then use the searchable copy here.
+      </>
+    ),
+  },
   "ocr-pdf": {
     title: "Make a scanned return slip searchable",
     instruction: "Download the sample and drop it into the PDF box. Choose English, then select Make searchable. Open the downloaded PDF and search for “24 December”.",
