@@ -9,7 +9,7 @@ Requests carry a registered tool ID and an event name. Browser privacy signals s
 ## Production activation
 
 1. Apply the analytics migration using the project's established Supabase migration workflow.
-2. Create a dedicated Postgres login, grant it membership in `toolio_analytics_writer`, and set a short statement timeout on that login. Set its password through your database admin session. Use its TLS-enabled Supabase transaction pooler connection string as the production-only Vercel secret `TOOLIO_ANALYTICS_DATABASE_URL`. [Supabase connection options](https://supabase.com/docs/guides/database/connecting-to-postgres)
+2. Create a dedicated Postgres login, grant it membership in `toolio_analytics_writer`, and set a short statement timeout on that login. Set its password through your database admin session. Use its TLS-enabled Supabase transaction pooler connection string with `sslmode=verify-full` as the production-only Vercel secret `TOOLIO_ANALYTICS_DATABASE_URL`. Set `TOOLIO_ANALYTICS_DATABASE_CA` to the PEM certificate downloaded from the Supabase Dashboard’s Database Settings. [Supabase connection options](https://supabase.com/docs/guides/database/connecting-to-postgres)
 3. Redeploy production after adding the variable. Preview deployments validate accepted events without incrementing production totals. Production pages without the variable keep event collection disabled.
 
 Read totals in the Supabase SQL Editor using an administrative account.
