@@ -17,6 +17,14 @@ export interface TextBox {
   font?: { family: "sans" | "serif" | "mono"; bold: boolean; italic: boolean };
 }
 
+export interface PageLink {
+  url: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface PdfRenderer {
   pageCount: number;
   /** A PNG of one page (zero-based), its longest side `maxSide` CSS pixels, with the page's own rotation applied. */
@@ -30,6 +38,8 @@ export interface PdfRenderer {
    * running left to right as seen is included; sideways or upside-down text is left out.
    */
   textBoxes: (index: number) => Promise<TextBox[]>;
+  /** One page's links to web addresses (zero-based), as boxes on the page as seen, like `textBoxes`. */
+  links: (index: number) => Promise<PageLink[]>;
   /** One page's text (zero-based), with line and paragraph breaks rebuilt from where the text sits. */
   text: (index: number) => Promise<string>;
   destroy: () => void;
@@ -124,6 +134,22 @@ export async function openPdfRenderer(bytes: Uint8Array): Promise<PdfRenderer> {
           boxes.push({ str: item.str, x: start[0], y: top[1], width: end[0] - start[0], height: bottom[1] - top[1], font: fontOf(item.fontName) });
         }
         return boxes;
+      } finally {
+        page.cleanup();
+      }
+    },
+    async links(index) {
+      const page = await doc.getPage(index + 1);
+      try {
+        const viewport = page.getViewport({ scale: 1 });
+        const annotations: { subtype?: string; url?: string; rect?: number[] }[] = await page.getAnnotations();
+        return annotations.flatMap(({ subtype, url, rect }) => {
+          // Links within the document (to a page or heading) have no url; only web links carry over.
+          if (subtype !== "Link" || !url || !/^https?:\/\//i.test(url) || rect?.length !== 4 || !rect.every(Number.isFinite)) return [];
+          const [x1, y1] = viewport.convertToViewportPoint(rect[0], rect[1]);
+          const [x2, y2] = viewport.convertToViewportPoint(rect[2], rect[3]);
+          return [{ url, x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1) }];
+        });
       } finally {
         page.cleanup();
       }

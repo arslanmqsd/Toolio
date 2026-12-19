@@ -11,6 +11,7 @@ import pdfPageNumbers from "./pdf-page-numbers";
 import pdfPageOrganizer from "./pdf-page-organizer";
 import pdfSplitter from "./pdf-splitter";
 import pdfToImage from "./pdf-to-image";
+import pdfToMarkdown from "./pdf-to-markdown";
 import pdfToText from "./pdf-to-text";
 import pdfWatermark from "./pdf-watermark";
 import protectPdf from "./protect-pdf";
@@ -21,4 +22,4 @@ import scanToPdf from "./scan-to-pdf";
 import unlockPdf from "./unlock-pdf";
 import signPdf from "./sign-pdf";
 
-export const fileTools: ToolConfig[] = [pdfEditor, signPdf, redactPdf, pdfWatermark, pdfToImage, pdfToText, ocrPdf, imagesToPdf, scanToPdf, htmlToPdf, pdfPageOrganizer, removePdfPages, cropPdf, protectPdf, unlockPdf, rotatePdf, pdfPageNumbers, pdfSplitter, pdfMerger, pdfCompressor, pdfMetadataEditor];
+export const fileTools: ToolConfig[] = [pdfEditor, signPdf, redactPdf, pdfWatermark, pdfToImage, pdfToText, pdfToMarkdown, ocrPdf, imagesToPdf, scanToPdf, htmlToPdf, pdfPageOrganizer, removePdfPages, cropPdf, protectPdf, unlockPdf, rotatePdf, pdfPageNumbers, pdfSplitter, pdfMerger, pdfCompressor, pdfMetadataEditor];

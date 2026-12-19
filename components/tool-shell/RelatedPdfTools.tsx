@@ -23,6 +23,11 @@ const nextSteps: Record<string, readonly NextStep[] | undefined> = {
   ],
   "ocr-pdf": [
     ["pdf-to-text", "Extract selectable text from a searchable PDF as a plain-text file."],
+    ["pdf-to-markdown", "Turn the searchable PDF into Markdown for notes or documentation."],
+  ],
+  "pdf-to-markdown": [
+    ["ocr-pdf", "Add selectable text to scanned pages before converting them."],
+    ["markdown-html-converter", "Convert the resulting Markdown into HTML."],
   ],
   "images-to-pdf": [
     ["ocr-pdf", "Make text in photographed pages searchable."],
