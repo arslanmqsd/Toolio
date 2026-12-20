@@ -1,6 +1,8 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
 import { IconTile } from "@/components/catalog/icons";
+import { tintColor } from "@/lib/category-theme-css";
 import type { CategoryId } from "@/registry";
 
 interface ToolCardProps {
@@ -36,7 +38,11 @@ export default function ToolCard({ id, category, title, description, href }: Too
   }
 
   return (
-    <Link href={href} className={`${cardClass} group transition-colors hover:border-[color:var(--accent)]`}>
+    <Link
+      href={href}
+      style={{ "--catalog-tint": tintColor(category) } as CSSProperties}
+      className={`${cardClass} group transition-colors hover:border-[color:var(--catalog-tint)] focus-visible:border-[color:var(--catalog-tint)]`}
+    >
       {body}
       <ArrowRight
         aria-hidden

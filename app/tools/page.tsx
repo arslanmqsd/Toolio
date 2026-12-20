@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import CategoryDot from "@/components/catalog/CategoryDot";
 import HomeSearch from "@/components/home/HomeSearch";
 import CategoryTools from "@/components/catalog/CategoryTools";
@@ -6,6 +7,7 @@ import { IconTile } from "@/components/catalog/icons";
 import { categories } from "@/registry";
 import PageTitle from "@/components/ui/PageTitle";
 import { pageMetadata } from "@/lib/seo";
+import { tintColor } from "@/lib/category-theme-css";
 
 export const metadata = pageMetadata(
   "All tools",
@@ -27,7 +29,8 @@ export default function AllToolsPage() {
             <li key={id}>
               <a
                 href={`#category-${id}`}
-                className="touch-target inline-flex items-center gap-2 rounded-md border border-[color:var(--border)] px-3 py-2 text-sm hover:border-[color:var(--accent)] hover:underline"
+                style={{ "--catalog-tint": tintColor(id) } as CSSProperties}
+                className="touch-target inline-flex items-center gap-2 rounded-md border border-[color:var(--border)] px-3 py-2 text-sm transition-colors hover:border-[color:var(--catalog-tint)] focus-visible:border-[color:var(--catalog-tint)]"
               >
                 <CategoryDot category={id} />
                 {label}
@@ -45,7 +48,11 @@ export default function AllToolsPage() {
             tabIndex={-1}
             className="scroll-mt-24"
           >
-            <Link href={`/tools/${category.id}`} className="mb-5 flex items-center gap-3 hover:underline">
+            <Link
+              href={`/tools/${category.id}`}
+              style={{ "--catalog-tint": tintColor(category.id) } as CSSProperties}
+              className="mb-5 flex items-center gap-3 transition-colors hover:text-[color:var(--catalog-tint)]"
+            >
               <IconTile category={category.id} size="sm" />
               <h2 id={`cat-${category.id}`} className="text-xl font-semibold">
                 {category.label}
