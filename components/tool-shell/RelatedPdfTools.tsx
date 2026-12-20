@@ -85,9 +85,9 @@ export default function RelatedPdfTools({ toolId }: { toolId: string }) {
             <Link
               href={href}
               prefetch={false}
-              className="block rounded-sm py-3 font-[family-name:var(--font-ui)] text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--accent)]"
+              className="block rounded-sm py-3 font-[family-name:var(--font-ui)] text-sm transition-colors hover:bg-[color:var(--surface-raised)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--accent)]"
             >
-              <span className="font-medium text-[color:var(--accent-text)] underline underline-offset-2">{title}</span>
+              <span className="font-medium text-[color:var(--accent-text)]">{title}</span>
               <span className="mt-1 block text-[color:var(--text-muted)]">{reason}</span>
             </Link>
           </li>
