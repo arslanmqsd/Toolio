@@ -67,8 +67,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <ul className="divide-y divide-[color:var(--border)] border-y border-[color:var(--border)]">
             {taskLinks.map(({ tool, description }) => (
               <li key={tool.id}>
-                <Link href={toolHref(tool)} prefetch={false} className="block py-3 text-sm">
-                  <span className="font-medium text-[color:var(--accent-text)] underline underline-offset-2">{tool.title}</span>
+                <Link href={toolHref(tool)} prefetch={false} className="block rounded-sm py-3 text-sm transition-colors hover:bg-[color:var(--surface-raised)]">
+                  <span className="font-medium text-[color:var(--accent-text)]">{tool.title}</span>
                   <span className="mt-0.5 block text-[color:var(--text-muted)]">{description}</span>
                 </Link>
               </li>
