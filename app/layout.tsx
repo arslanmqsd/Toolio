@@ -6,6 +6,7 @@ import CategoryScope from "@/components/layout/CategoryScope";
 import Logo from "@/components/layout/Logo";
 import SearchHotkey from "@/components/layout/SearchHotkey";
 import SiteFooter from "@/components/layout/SiteFooter";
+import SiteAnalytics from "@/components/layout/SiteAnalytics";
 import ThemeToggle, { themeInitScript } from "@/components/layout/ThemeToggle";
 import { WorkbenchProvider } from "@/components/workbench/context";
 import { AuthProvider } from "@/lib/auth-context";
@@ -69,6 +70,7 @@ export default function RootLayout({
             <SearchHotkey />
           </WorkbenchProvider>
         </AuthProvider>
+        {process.env.VERCEL_ENV === "production" && <SiteAnalytics />}
       </body>
     </html>
   );
